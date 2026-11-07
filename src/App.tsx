@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { AuthProvider } from './context/AuthContext';
 import { Header } from './components/common/Header';
@@ -25,10 +25,16 @@ import { ShippingPolicyPage } from './components/pages/ShippingPolicyPage';
 import { ReturnsPolicyPage } from './components/pages/ReturnsPolicyPage';
 import { FaqPage } from './components/pages/FaqPage';
 import { ContactPage } from './components/pages/ContactPage';
-import { AdminPage } from './components/admin/AdminPage';
+
+// Admin tooling is only needed for staff — keep it out of the storefront bundle.
+const AdminPage = lazy(() =>
+  import('./components/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
+);
+import { collectionBySlug } from './data/collections';
 
 const AppContent: React.FC = () => {
-  const { currentView, selectedProduct, articles, selectedArticleId } = useStore();
+  const { currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug } = useStore();
+  const activeCollection = currentView === 'shop' ? collectionBySlug(activeCollectionSlug) : null;
 
   useEffect(() => {
     const pageMeta: Record<string, { title: string; description: string }> = {
@@ -66,12 +72,16 @@ const AppContent: React.FC = () => {
       ? (selectedProduct.seoTitle || `${selectedProduct.title} | Tanelia`)
       : isArticle
         ? (selectedArticle.title || 'Tanelia Journal')
-        : fallback.title;
+        : activeCollection
+          ? activeCollection.title
+          : fallback.title;
     const description = isProduct
       ? (selectedProduct.seoDescription || selectedProduct.description)
       : isArticle
         ? (selectedArticle.subtitle || 'A Tanelia Journal story on hair craft, care, and sourcing.')
-        : fallback.description;
+        : activeCollection
+          ? activeCollection.description
+          : fallback.description;
 
     document.title = title;
     document.documentElement.lang = isArticle ? (selectedArticle.language || 'en') : 'en';
@@ -131,20 +141,65 @@ const AppContent: React.FC = () => {
     } else {
       schema.textContent = JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'Tanelia',
-        url: origin,
-        logo: `${origin}/brand/tanelia-favicon.png`,
-        email: 'taneliashop17@gmail.com',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: 'Oslo',
-          addressCountry: 'NO'
-        },
-        description: 'A modern hair house based in Oslo, dedicated to single-origin hair, fine Swiss lace, and considered care.'
+        '@graph': [
+          {
+            '@type': 'Organization',
+            name: 'Tanelia',
+            url: origin,
+            logo: `${origin}/brand/tanelia-favicon.png`,
+            email: 'taneliashop17@gmail.com',
+            telephone: '+16728720703',
+            sameAs: [
+              'https://www.facebook.com/taneliashop01/',
+              'https://www.instagram.com/taneliehairs',
+              'https://wa.me/16728720703'
+            ],
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: 'Karenslyst Allé 16',
+              postalCode: '0278',
+              addressLocality: 'Oslo',
+              addressCountry: 'NO'
+            },
+            description: 'A modern hair house based in Oslo, dedicated to single-origin hair, fine Swiss lace, and considered care.'
+          },
+          {
+            '@type': 'LocalBusiness',
+            name: 'Tanelia',
+            image: `${origin}/brand/tanelia-logo.png`,
+            url: origin,
+            telephone: '+16728720703',
+            email: 'taneliashop17@gmail.com',
+            priceRange: '€€€',
+            currenciesAccepted: 'EUR',
+            paymentAccepted: 'Credit Card, Cryptocurrency',
+            address: {
+              '@type': 'PostalAddress',
+              streetAddress: 'Karenslyst Allé 16',
+              postalCode: '0278',
+              addressLocality: 'Oslo',
+              addressCountry: 'NO'
+            },
+            areaServed: ['Norway', 'Sweden', 'Denmark', 'European Union']
+          },
+          { '@type': 'WebSite', name: 'Tanelia', url: origin, inLanguage: 'en' },
+          {
+            '@type': 'SiteNavigationElement',
+            name: ['Shop All', 'HD Swiss Lace Wigs', 'Raw Hair Bundles', 'The Journal', 'About Tanelia', 'Contact', 'FAQ'],
+            url: [
+              `${origin}/shop`,
+              `${origin}/collections/wigs`,
+              `${origin}/collections/bundles`,
+              `${origin}/journal`,
+              `${origin}/about`,
+              `${origin}/contact`,
+              `${origin}/faq`
+            ]
+          }
+        ]
       });
     }
-  }, [currentView, selectedProduct, articles, selectedArticleId]);
+  }, [currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug]);
 
   // Scroll to top upon navigation
   useEffect(() => {
@@ -176,7 +231,17 @@ const AppContent: React.FC = () => {
         {currentView === 'returns-policy' && <ReturnsPolicyPage />}
         {currentView === 'faq' && <FaqPage />}
         {currentView === 'contact' && <ContactPage />}
-        {currentView === 'admin' && <AdminPage />}
+        {currentView === 'admin' && (
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
+                <div className="h-8 w-8 rounded-full border-2 border-[#B5935A]/30 border-t-[#B5935A] animate-spin" />
+              </div>
+            }
+          >
+            <AdminPage />
+          </Suspense>
+        )}
       </main>
 
       {/* Universal Footer (hidden on Checkout) */}

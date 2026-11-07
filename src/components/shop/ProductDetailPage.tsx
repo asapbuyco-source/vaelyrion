@@ -22,6 +22,8 @@ import { Product, HairDensity, LaceType, HairColor } from '../../types';
 import { useStore } from '../../context/StoreContext';
 import { ProductCard } from './ProductCard';
 import { SmartImage } from '../common/SmartImage';
+import { Breadcrumbs } from '../common/Breadcrumbs';
+import { CATEGORY_TO_COLLECTION, collectionBySlug } from '../../data/collections';
 import { lengthSurchargeEuros } from '../../lib/pricing';
 import { track } from '../../lib/analytics';
 
@@ -34,7 +36,8 @@ export const ProductDetailPage: React.FC = () => {
     toggleWishlist, 
     isInWishlist, 
     products,
-    showToast
+    showToast,
+    setCollection
   } = useStore();
 
   const product = selectedProduct || (products.length > 0 ? products[0] : null);
@@ -148,6 +151,23 @@ export const ProductDetailPage: React.FC = () => {
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen pb-24">
+      {(() => {
+        const collectionSlug = CATEGORY_TO_COLLECTION[product.category];
+        const collection = collectionBySlug(collectionSlug || null);
+        return (
+          <Breadcrumbs
+            items={[
+              { label: 'Home', href: '/', onClick: () => setCurrentView('home') },
+              { label: 'Shop', href: '/shop', onClick: () => setCurrentView('shop') },
+              ...(collection
+                ? [{ label: collection.h1, href: `/collections/${collection.slug}`, onClick: () => setCollection(collection.slug) }]
+                : []),
+              { label: product.title },
+            ]}
+          />
+        );
+      })()}
+
       {/* Top Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 border-b border-[#141414]/6">
         <div className="flex items-center justify-between text-xs text-stone-500 font-light">

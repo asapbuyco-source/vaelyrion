@@ -3,6 +3,8 @@
 // carry no suffix.
 const LANGUAGE_BY_SUFFIX: Record<string, string> = {
   norwegian: 'no',
+  swedish: 'sv',
+  danish: 'da',
   italian: 'it',
   spanish: 'es',
   german: 'de',

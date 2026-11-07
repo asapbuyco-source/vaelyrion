@@ -9,7 +9,7 @@ const SOCIAL_LINKS = {
 };
 
 export const Footer: React.FC = () => {
-  const { setCurrentView, setFilters, showToast, siteSettings } = useStore();
+  const { setCurrentView, setCollection, showToast, siteSettings } = useStore();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -78,7 +78,7 @@ export const Footer: React.FC = () => {
           {/* Brand Manifesto & Newsletter */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-2">
-              <img src="/brand/tanelia-logo.png" alt="Tanelia" className="brand-logo brand-logo-footer w-[170px] h-auto object-contain" />
+              <img src="/brand/tanelia-logo.webp" alt="Tanelia" width={440} height={147} loading="lazy" className="brand-logo brand-logo-footer w-[170px] h-auto object-contain" />
               <p className="text-xs tracking-widest text-[#B5935A] uppercase">Beyond What You Expect.</p>
             </div>
             
@@ -121,54 +121,26 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-2 space-y-4">
             <h5 className="text-xs uppercase tracking-widest font-semibold text-[#B5935A]">Collections</h5>
             <ul className="space-y-2.5 text-xs text-stone-400 font-light">
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'wigs' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  HD Melt Swiss Wigs
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'bundles' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Raw Virgin Bundles
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'frontals' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  13x6 HD Frontals
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'closures' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  5x5 Skin Closures
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'extensions' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Seamless Clip-Ins
-                </button>
-              </li>
-              <li>
-                <button 
-                  onClick={() => { setFilters(prev => ({ ...prev, category: 'accessories' })); setCurrentView('shop'); }}
-                  className="hover:text-white transition-colors cursor-pointer"
-                >
-                  Mulberry Silk & Care
-                </button>
-              </li>
+              {[
+                { slug: 'wigs', label: 'HD Melt Swiss Wigs' },
+                { slug: 'bundles', label: 'Raw Virgin Bundles' },
+                { slug: 'frontals', label: '13x6 HD Frontals' },
+                { slug: 'closures', label: '5x5 Skin Closures' },
+                { slug: 'extensions', label: 'Seamless Clip-Ins' },
+                { slug: 'accessories', label: 'Mulberry Silk & Care' },
+                { slug: 'new-arrivals', label: 'New Arrivals' },
+                { slug: 'best-sellers', label: 'Best Sellers' },
+              ].map((collection) => (
+                <li key={collection.slug}>
+                  <a
+                    href={`/collections/${collection.slug}`}
+                    onClick={(event) => { event.preventDefault(); setCollection(collection.slug); }}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    {collection.label}
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -177,44 +149,49 @@ export const Footer: React.FC = () => {
             <h5 className="text-xs uppercase tracking-widest font-semibold text-[#B5935A]">Experience</h5>
             <ul className="space-y-2.5 text-xs text-stone-400 font-light">
               <li>
-                <button 
-                  onClick={() => setCurrentView('about')}
+                <a
+                  href="/about"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('about'); }}
                   className="hover:text-white transition-colors cursor-pointer text-[#E8DFC8]"
                 >
                   About Tanelia
-                </button>
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('discover')}
+                <a
+                  href="/journal"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('discover'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
-                  Editorial & Masterclasses
-                </button>
+                  The Journal
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('home')}
+                <a
+                  href="/shop"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('shop'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   The Collection
-                </button>
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('shipping-policy')}
+                <a
+                  href="/shipping-policy"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('shipping-policy'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Shipping & Delivery
-                </button>
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('tracking')}
+                <a
+                  href="/tracking"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('tracking'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Order Tracking
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -224,36 +201,40 @@ export const Footer: React.FC = () => {
             <h5 className="text-xs uppercase tracking-widest font-semibold text-[#B5935A]">Client Services</h5>
             <ul className="space-y-2.5 text-xs text-stone-400 font-light">
               <li>
-                <button 
-                  onClick={() => setCurrentView('faq')}
+                <a
+                  href="/faq"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('faq'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Frequently Asked Questions
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  onClick={() => setCurrentView('contact')}
+                <a
+                  href="/contact"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('contact'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Contact Tanelia · Oslo
-                </button>
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('shipping-policy')}
+                <a
+                  href="/shipping-policy"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('shipping-policy'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Shipping & Oslo Preparation
-                </button>
+                </a>
               </li>
               <li>
-                <button 
-                  onClick={() => setCurrentView('returns-policy')}
+                <a
+                  href="/returns-policy"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('returns-policy'); }}
                   className="hover:text-white transition-colors cursor-pointer"
                 >
                   Returns & Authenticity Policy
-                </button>
+                </a>
               </li>
               <li>
                 <a 

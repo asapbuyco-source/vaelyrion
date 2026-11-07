@@ -14,7 +14,8 @@
         "seed": "tsx server/seed.ts",
         "scrape": "tsx server/scrape/index.ts",
         "promote": "tsx server/scrape/promote.ts",
-        "media:migrate": "tsx server/media/migrateImages.ts"
+        "media:migrate": "tsx server/media/migrateImages.ts",
+        "content:publish": "tsx server/content/publish.ts"
     },
     "dependencies": {
         "@google/genai": "^2.4.0",

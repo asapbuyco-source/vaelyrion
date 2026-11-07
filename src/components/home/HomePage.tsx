@@ -11,7 +11,7 @@ import { useReveal } from '../../hooks/useReveal';
 import { MOCK_ARTICLES } from '../../data/mockData';
 
 export const HomePage: React.FC = () => {
-  const { products, setCurrentView, setFilters, setSelectedArticleId } = useStore();
+  const { products, articles, setCurrentView, setFilters, setCollection, setSelectedArticleId } = useStore();
   const [activeTab, setActiveTab] = useState<'featured' | 'wigs' | 'bundles'>('featured');
   const revealRef = useReveal<HTMLDivElement>();
 
@@ -25,8 +25,9 @@ export const HomePage: React.FC = () => {
 
   const newArrivals = products.filter(p => p.isNew).slice(0, 4);
   const trending = products.filter(p => p.isBestSeller || p.rating >= 4.8).slice(0, 4);
-  const featuredStory = MOCK_ARTICLES[0];
-  const secondaryStory = MOCK_ARTICLES[1];
+  const storyPool = articles.length > 0 ? articles : MOCK_ARTICLES;
+  const featuredStory = storyPool[0];
+  const secondaryStory = storyPool[1];
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen" ref={revealRef}>
@@ -47,6 +48,8 @@ export const HomePage: React.FC = () => {
               fallbackKind="editorial"
               className="w-full h-full object-cover"
               loading="lazy"
+              width={640}
+              height={800}
             />
           </div>
           <div className="space-y-6 order-1 lg:order-2 lg:pl-6">
@@ -101,6 +104,8 @@ export const HomePage: React.FC = () => {
           <img
             src="https://cdn.shopify.com/s/files/1/2465/8681/files/2085320187267063808XAthZtraG4AWmex5_59fc5448-331b-4270-8cd2-8dfbc8c32be3.png?width=2000"
             alt="Tanelia editorial campaign"
+            width={1600}
+            height={900}
             className="w-full h-full object-cover object-center"
             loading="lazy"
           />
@@ -193,6 +198,70 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
+      {/* 6.5 SEO / GEO content — crawlable, keyword-focused introduction */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 border-t border-[#141414]/8">
+        <div className="max-w-4xl space-y-6">
+          <p className="section-label text-xs uppercase tracking-[0.25em] text-[#B5935A] font-semibold">The Tanelia Standard</p>
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#141414] font-medium">
+            Single-donor hair, HD Swiss lace & raw bundles
+          </h2>
+          <p className="text-sm sm:text-base text-stone-600 font-light leading-relaxed">
+            Tanelia is a modern hair house in Oslo working with single-donor, cuticle-aligned hair. Every strand in a
+            bundle comes from one donor and is cut in one direction, so cuticles stay closed, tangling stays rare and
+            colour takes evenly. That is the difference you feel in the first ten seconds — and the reason a well-cared
+            for piece still behaves like hair years later.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-2">
+            <div className="space-y-2">
+              <h3 className="font-serif text-lg text-stone-900">HD Swiss lace wigs</h3>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Glueless, hand-finished units with fine Swiss lace, bleached knots and a natural hairline in daylight.
+              </p>
+              <a
+                href="/collections/wigs"
+                onClick={(event) => { event.preventDefault(); setCollection('wigs'); }}
+                className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8E7348] hover:text-[#141414] transition-colors"
+              >
+                Shop HD lace wigs <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-serif text-lg text-stone-900">Raw hair bundles</h3>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Body wave, deep wave, water wave and straight textures, plus 13x6 frontals and 5x5 closures to finish.
+              </p>
+              <a
+                href="/collections/bundles"
+                onClick={(event) => { event.preventDefault(); setCollection('bundles'); }}
+                className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8E7348] hover:text-[#141414] transition-colors"
+              >
+                Shop raw bundles <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-serif text-lg text-stone-900">Prepared in Oslo</h3>
+              <p className="text-xs text-stone-500 font-light leading-relaxed">
+                Inspected and conditioned in Oslo, shipped to Norway, Sweden and Denmark in 2–4 days, and across Europe in 3–5.
+              </p>
+              <a
+                href="/shipping-policy"
+                onClick={(event) => { event.preventDefault(); setCurrentView('shipping-policy'); }}
+                className="inline-flex items-center gap-1 text-[11px] uppercase tracking-wider font-semibold text-[#8E7348] hover:text-[#141414] transition-colors"
+              >
+                Delivery & VAT <ArrowRight className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+          <p className="text-sm sm:text-base text-stone-600 font-light leading-relaxed">
+            Explore <a href="/collections/frontals" onClick={(event) => { event.preventDefault(); setCollection('frontals'); }} className="text-[#8E7348] underline decoration-[#B5935A]/40 underline-offset-2">13x6 HD frontals</a>,{' '}
+            <a href="/collections/closures" onClick={(event) => { event.preventDefault(); setCollection('closures'); }} className="text-[#8E7348] underline decoration-[#B5935A]/40 underline-offset-2">5x5 closures</a> and{' '}
+            <a href="/collections/extensions" onClick={(event) => { event.preventDefault(); setCollection('extensions'); }} className="text-[#8E7348] underline decoration-[#B5935A]/40 underline-offset-2">clip-in extensions</a>,
+            or read the <a href="/journal" onClick={(event) => { event.preventDefault(); setCurrentView('discover'); }} className="text-[#8E7348] underline decoration-[#B5935A]/40 underline-offset-2">Tanelia Journal</a> guides on
+            single-donor hair, HD lace and choosing a texture.
+          </p>
+        </div>
+      </section>
+
       {/* 7. Tanelia Experience / Trust */}
       <BatchTrustSection />
 
@@ -219,15 +288,19 @@ export const HomePage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {[featuredStory, secondaryStory].filter(Boolean).map((story, i) => (
-            <div
+            <a
               key={story.id}
-              onClick={() => { setSelectedArticleId(story.id); setCurrentView('discover-article'); }}
+              href={story.slug ? `/journal/${story.slug}` : '/journal'}
+              onClick={(event) => { event.preventDefault(); setSelectedArticleId(story.id); setCurrentView('discover-article'); }}
               className={`group bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer card-float ${i === 1 ? 'md:mt-16' : ''}`}
             >
               <div className="aspect-[16/9] overflow-hidden bg-stone-100">
                 <img
                   src={story.image}
                   alt={story.title}
+                  width={800}
+                  height={450}
+                  loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                 />
               </div>
@@ -246,7 +319,7 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
-            </div>
+            </a>
           ))}
         </div>
       </section>

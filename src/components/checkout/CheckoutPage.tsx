@@ -317,7 +317,7 @@ const CheckoutContent: React.FC = () => {
             <span className="hidden sm:inline">Return to Collection</span>
           </button>
 
-                  <img src="/brand/tanelia-logo.png" alt="Tanelia" className="brand-logo w-[130px] h-auto object-contain" />
+                  <img src="/brand/tanelia-logo.webp" alt="Tanelia" width={440} height={147} className="brand-logo w-[130px] h-auto object-contain" />
 
           <div className="flex items-center gap-1.5 text-xs text-stone-500 font-light">
             <Lock className="w-3.5 h-3.5 text-[#B5935A]" />

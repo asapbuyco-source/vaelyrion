@@ -1,0 +1,47 @@
+# Tanelia — Single-Donor Hair, HD Swiss Lace & Raw Bundles
+
+> Tanelia is a modern hair house based in Oslo, Norway, specialising in single-donor,
+> cuticle-aligned human hair: HD Swiss lace wigs, raw hair bundles, 13x6 frontals,
+> 5x5 closures, clip-in extensions and mulberry silk care. Pieces are finished to
+> order, inspected in Oslo, and shipped across Norway, Sweden, Denmark and Europe
+> with VAT and duties prepaid.
+
+## Primary pages
+- Home: https://www.tanelia.shop/
+- Shop all: https://www.tanelia.shop/shop
+- HD Swiss lace wigs: https://www.tanelia.shop/collections/wigs
+- Raw hair bundles: https://www.tanelia.shop/collections/bundles
+- 13x6 HD frontals: https://www.tanelia.shop/collections/frontals
+- 5x5 HD closures: https://www.tanelia.shop/collections/closures
+- Clip-in extensions: https://www.tanelia.shop/collections/extensions
+- Silk & care: https://www.tanelia.shop/collections/accessories
+- Journal (guides, care, sourcing): https://www.tanelia.shop/journal
+- About Tanelia: https://www.tanelia.shop/about
+- FAQ: https://www.tanelia.shop/faq
+- Contact: https://www.tanelia.shop/contact
+- Shipping & delivery: https://www.tanelia.shop/shipping-policy
+- Returns & 14-day lace policy: https://www.tanelia.shop/returns-policy
+
+## Guides by language
+- English: single-donor hair, HD lace vs transparent lace, body wave vs deep wave,
+  glueless wig care, frontal vs closure, hair extensions in Oslo.
+- Norwegian: parykk i Oslo, hair extensions i Norge.
+- Swedish: peruk i äkta hår, hårförlängning i Sverige.
+- Danish: paryk i ægte hår, hair extensions i Danmark.
+- German: Echthaar Perücke kaufen, Versand nach Deutschland und Österreich.
+- French: perruque en cheveux naturels, livraison en France et en Belgique.
+- Spanish: peluca de cabello humano, envío a España.
+- Italian: parrucca in capelli veri, spedizione in Italia.
+
+## Facts
+- WhatsApp / phone: +1 672 872 0703
+- Email: taneliashop17@gmail.com
+- Made-to-order lead time: 10–18 business days.
+- In-stock dispatch: within 24 hours; Norway/Sweden 2–3 days, Denmark/Finland 3–4 days,
+  UK/EU 3–5 days, US/international 4–7 days.
+- Free delivery over €250; standard €15, express €25.
+- Returns: 14 days, untouched lace with hygiene seal intact.
+- Payments: card via Stripe and Cryptomus (cards and crypto).
+
+## Sitemap
+- https://www.tanelia.shop/sitemap.xml

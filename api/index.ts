@@ -145,7 +145,13 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
       imageCaption: a.excerpt || undefined
     }));
 
-    const urls = [...staticPages, ...productUrls, ...articleUrls];
+    const collectionPages: Array<{ loc: string; priority: string; freq: string; lastmod?: string; image?: string; imageTitle?: string; imageCaption?: string }> = COLLECTIONS.map((collection) => ({
+      loc: `${origin}/collections/${collection.slug}`,
+      priority: '0.7',
+      freq: 'weekly',
+    }));
+
+    const urls = [...staticPages, ...collectionPages, ...productUrls, ...articleUrls];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(u => `  <url>
@@ -195,10 +201,50 @@ const escapeHtml = (value: any): string =>
 // Journal locales are encoded in the slug suffix by the editorial generator
 // (see server/lib/locale.ts). Used for <html lang> and hreflang.
 import { languageFromSlug } from '../server/lib/locale.js';
+import { COLLECTIONS, collectionBySlug } from '../src/data/collections.js';
+
+const LANGUAGE_SUFFIXES = ['norwegian', 'swedish', 'danish', 'italian', 'spanish', 'german', 'french'];
+const baseSlugFor = (slug: string): string =>
+  slug.replace(new RegExp(`-(${LANGUAGE_SUFFIXES.join('|')})$`, 'i'), '');
+
+// Build a full hreflang cluster for a translated article. Articles in the same
+// translation group share a base slug; each language variant is a sibling.
+const buildArticleAlternates = async (
+  origin: string,
+  slug: string,
+  lang: string,
+  canonical: string,
+): Promise<Array<{ hreflang: string; href: string }>> => {
+  const alternates: Array<{ hreflang: string; href: string }> = [{ hreflang: lang, href: canonical }];
+  try {
+    const { data } = await supabase.from('journal_articles').select('slug').eq('status', 'published');
+    const base = baseSlugFor(slug);
+    const seen = new Set([lang]);
+    let englishHref: string | null = null;
+
+    for (const row of data || []) {
+      const candidate = String(row.slug);
+      if (candidate !== base && baseSlugFor(candidate) !== base) continue;
+      const candidateLang = languageFromSlug(candidate);
+      const href = `${origin}/journal/${encodeURIComponent(candidate)}`;
+      if (candidateLang === 'en') englishHref = href;
+      if (seen.has(candidateLang)) continue;
+      seen.add(candidateLang);
+      alternates.push({ hreflang: candidateLang, href });
+    }
+
+    if (englishHref) alternates.push({ hreflang: 'x-default', href: englishHref });
+  } catch (error: any) {
+    console.error('hreflang cluster failed:', error?.message || error);
+  }
+  return alternates;
+};
 
 const OG_LOCALE_BY_LANG: Record<string, string> = {
   en: 'en_US',
   no: 'nb_NO',
+  sv: 'sv_SE',
+  da: 'da_DK',
   it: 'it_IT',
   es: 'es_ES',
   de: 'de_DE',
@@ -228,6 +274,9 @@ const injectMeta = (html: string, meta: MetaInput) => {
 
   let output = html
     .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
+    .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${canonical}" />`)
+    .replace(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${canonical}" />`)
+    .replace(/<meta property="og:locale"[^>]*>/, `<meta property="og:locale" content="${locale}" />`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)
@@ -247,7 +296,7 @@ const injectMeta = (html: string, meta: MetaInput) => {
 
   return output.replace(
     '</head>',
-    `<link rel="canonical" href="${canonical}" />\n<meta property="og:url" content="${canonical}" />\n<meta property="og:locale" content="${locale}" />\n<link rel="alternate" hreflang="x-default" href="${canonical}" />\n${hreflang}\n</head>`,
+    `${(meta.alternates || []).some((alt) => alt.hreflang === 'x-default') ? '' : `<link rel="alternate" hreflang="x-default" href="${canonical}" />\n`}${hreflang}\n</head>`,
   );
 };
 
@@ -262,13 +311,22 @@ const serveSpa = async (res: Response, meta: MetaInput) => {
 };
 
 // SEO: server-rendered meta for product pages
+const CATEGORY_LABELS: Record<string, string> = {
+  wigs: 'HD Lace Wig',
+  bundles: 'Raw Hair Bundle',
+  frontals: 'HD Lace Frontal',
+  closures: 'HD Lace Closure',
+  extensions: 'Clip-In Extensions',
+  accessories: 'Hair Care',
+};
+
 app.get('/products/:slug', async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
   const origin = process.env.SITE_URL || 'https://www.tanelia.shop';
   try {
     const { data, error } = await supabase
       .from('products')
-      .select('*, product_images(image_url, sort_order)')
+      .select('*, categories(name, slug), product_variants(attributes), product_images(image_url, sort_order)')
       .eq('slug', slug)
       .eq('status', 'active')
       .single();
@@ -281,28 +339,48 @@ app.get('/products/:slug', async (req: Request, res: Response) => {
     }
     const images = Array.isArray(data.product_images) ? data.product_images.map((img: any) => img.image_url).filter(Boolean) : [];
     const image = images[0] || '/brand/tanelia-favicon.png';
-    const title = data.seo_title || `${data.name} | Tanelia`;
-    const description = data.seo_description || data.description || `${data.name} — a considered Tanelia creation in single-donor hair.`;
+    const attrs = (Array.isArray(data.product_variants) ? data.product_variants[0]?.attributes : null) || {};
+    const texture = Array.isArray(attrs.textures) ? String(attrs.textures[0] || '') : '';
+    const categorySlug = String(data.categories?.slug || '');
+    const categoryLabel = CATEGORY_LABELS[categorySlug] || 'Single-Donor Hair';
+    const keywordTitle = [texture, categoryLabel].filter(Boolean).join(' ');
+    const title = data.seo_title || `${data.name} — ${keywordTitle} | Tanelia`;
+    const description = data.seo_description
+      || `${data.name}${texture ? ` in ${texture}` : ''} — a ${categoryLabel.toLowerCase()} crafted from single-donor human hair and prepared in Oslo.`;
+    const canonical = `${origin}/products/${encodeURIComponent(data.slug)}`;
     await serveSpa(res, {
       title,
       description,
-      canonical: `${origin}/products/${encodeURIComponent(data.slug)}`,
+      canonical,
       image,
       jsonLd: {
         '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: data.name,
-        description: data.description || description,
-        image: images.length > 0 ? images : image,
-        brand: { '@type': 'Brand', name: 'Tanelia' },
-        sku: data.slug,
-        offers: {
-          '@type': 'Offer',
-          url: `${origin}/products/${encodeURIComponent(data.slug)}`,
-          priceCurrency: 'EUR',
-          price: data.selling_price,
-          availability: data.is_preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-        },
+        '@graph': [
+          {
+            '@type': 'Product',
+            name: data.name,
+            description: data.description || description,
+            image: images.length > 0 ? images : image,
+            brand: { '@type': 'Brand', name: 'Tanelia' },
+            category: categoryLabel,
+            sku: data.slug,
+            offers: {
+              '@type': 'Offer',
+              url: canonical,
+              priceCurrency: 'EUR',
+              price: data.selling_price,
+              availability: data.is_preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+              { '@type': 'ListItem', position: 2, name: 'Shop', item: `${origin}/shop` },
+              { '@type': 'ListItem', position: 3, name: data.name, item: canonical },
+            ],
+          },
+        ],
       },
     });
   } catch (error: any) {
@@ -336,15 +414,14 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
     const description = data.seo_description || data.excerpt || 'A Tanelia Journal story on hair craft, care, and sourcing.';
     const lang = data.language || languageFromSlug(data.slug);
     const canonical = `${origin}/journal/${encodeURIComponent(data.slug)}`;
+    const alternates = await buildArticleAlternates(origin, data.slug, lang, canonical);
     await serveSpa(res, {
       title,
       description,
       canonical,
       image: data.cover_image_url || '/brand/tanelia-favicon.png',
       lang,
-      alternates: [
-        { hreflang: lang, href: canonical },
-      ],
+      alternates,
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
@@ -367,10 +444,108 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
   }
 });
 
+// SEO: indexable collection landing pages (/collections/:slug)
+app.get('/collections/:slug', async (req: Request, res: Response) => {
+  const config = collectionBySlug(String(req.params.slug));
+  if (!config) return res.redirect(301, '/shop');
+
+  const canonical = `${SITE_ORIGIN}/collections/${config.slug}`;
+
+  let items: any[] = [];
+  try {
+    const { data } = await supabase
+      .from('products')
+      .select('id, name, slug, selling_price, categories!inner(slug), product_variants(attributes), product_images(image_url, sort_order)')
+      .eq('status', 'active')
+      .limit(200);
+
+    items = (data || []).filter((product: any) => {
+      if (config.category && !['new-arrivals', 'best-sellers'].includes(config.category)) {
+        if (product.categories?.slug !== config.category) return false;
+      }
+      if (config.texture) {
+        const attrs = (Array.isArray(product.product_variants) ? product.product_variants[0]?.attributes : null) || {};
+        const textures = Array.isArray(attrs.textures) ? attrs.textures : [];
+        if (!textures.includes(config.texture)) return false;
+      }
+      return true;
+    }).slice(0, 12);
+  } catch (error: any) {
+    console.error('Collection products query failed:', error?.message || error);
+  }
+
+  const itemList = items.map((product: any, index: number) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: `${SITE_ORIGIN}/products/${encodeURIComponent(product.slug)}`,
+    name: product.name,
+  }));
+
+  await serveSpa(res, {
+    title: config.title,
+    description: config.description,
+    canonical,
+    lang: 'en',
+    alternates: [{ hreflang: 'en', href: canonical }],
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: config.h1,
+          description: config.description,
+          url: canonical,
+        },
+        ...(itemList.length > 0 ? [{ '@type': 'ItemList', itemListElement: itemList }] : []),
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_ORIGIN}/shop` },
+            { '@type': 'ListItem', position: 3, name: config.h1, item: canonical },
+          ],
+        },
+      ],
+    },
+  });
+});
+
 // Bare catalog path — consolidate onto the canonical /shop URL.
 app.get('/products', (_req: Request, res: Response) => {
   res.redirect(301, '/shop');
 });
+
+// FAQ structured data for the /faq landing page.
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      q: 'What is 100% raw virgin single-donor temple hair?',
+      a: 'Tanelia hair is sourced directly from single donors, with every cuticle aligned in the same direction. This preserves natural moisture, tensile strength, and luster for years rather than months.',
+    },
+    {
+      q: 'What makes fine Swiss HD lace look invisible on skin?',
+      a: 'Our Swiss HD lace is woven from ultrathin micro-filament threads measuring around 0.03mm, with irregular honeycomb pores that mimic the skin epidermis and melt without heavy makeup.',
+    },
+    {
+      q: 'Why is my piece made to order?',
+      a: 'Pieces are finished to order so the hair that arrives has been prepared recently and in full, rather than warehoused for months.',
+    },
+    {
+      q: 'Can I bleach and dye Tanelia hair?',
+      a: 'Yes. Because the hair has not been acid-stripped or coated, it can be lifted and toned while retaining cuticle softness.',
+    },
+    {
+      q: 'Which hair density should I choose?',
+      a: '150% reads natural and lightweight, 180% is our most popular full finish, 200% suits longer lengths, and 250% gives editorial volume.',
+    },
+  ].map((entry) => ({
+    '@type': 'Question',
+    name: entry.q,
+    acceptedAnswer: { '@type': 'Answer', text: entry.a },
+  })),
+};
 
 // Static SPA pages that deserve server-rendered meta. Without these, a direct
 // request to /shop, /about, /faq, /contact or /journal would fall through to the
@@ -405,6 +580,7 @@ for (const [route, meta] of Object.entries(STATIC_PAGE_META)) {
       canonical: `${SITE_ORIGIN}${route}`,
       lang: 'en',
       alternates: [{ hreflang: 'en', href: `${SITE_ORIGIN}${route}` }],
+      jsonLd: route === '/faq' ? FAQ_JSON_LD : undefined,
     });
   });
 }

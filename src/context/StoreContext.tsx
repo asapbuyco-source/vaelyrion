@@ -20,6 +20,7 @@ import {
 import { api } from '../lib/api';
 import { lengthSurchargeEuros } from '../lib/pricing';
 import { track } from '../lib/analytics';
+import { collectionBySlug } from '../data/collections';
 
 export type Currency = 'EUR' | 'USD' | 'NOK' | 'GBP';
 
@@ -267,6 +268,10 @@ interface StoreContextType {
   resetFilters: () => void;
   filteredProducts: Product[];
 
+  // Collections
+  activeCollectionSlug: string | null;
+  setCollection: (slug: string | null) => void;
+
   // Cart
   cart: CartItem[];
   addToCart: (product: Product, options: {
@@ -366,6 +371,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const pendingProductSlugRef = useRef<string | null>(null);
   const pendingArticleSlugRef = useRef<string | null>(null);
 
+  const initialCollection = (() => {
+    const [root, slug] = window.location.pathname.split('/').filter(Boolean);
+    if (root !== 'collections') return null;
+    return collectionBySlug(decodeURIComponent(slug || ''));
+  })();
+
+  const [activeCollectionSlug, setActiveCollectionSlug] = useState<string | null>(initialCollection?.slug || null);
+
   const [currentView, setCurrentViewState] = useState<ViewType>(() => {
     const [root, slug] = window.location.pathname.split('/').filter(Boolean);
     if (root === 'products') {
@@ -375,6 +388,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (root === 'journal') {
       if (slug) { pendingArticleSlugRef.current = decodeURIComponent(slug); return 'discover-article'; }
       return 'discover';
+    }
+    if (root === 'collections') {
+      return 'shop';
     }
     const staticViews: Record<string, ViewType> = {
       'shop': 'shop', 'wishlist': 'wishlist',
@@ -496,6 +512,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const setCurrentView = useCallback((view: ViewType) => {
     setCurrentViewState(view);
+    if (view === 'shop') setActiveCollectionSlug(null);
     const productSlug = products.find(p => p.id === productIdRef.current)?.slug;
     const articleSlug = articles.find(a => a.id === articleIdRef.current)?.slug;
     const path = pathForView(view, productSlug, articleSlug);
@@ -554,7 +571,18 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       } else if (root === 'journal') {
         if (slug) { pendingArticleSlugRef.current = decodeURIComponent(slug); setCurrentViewState('discover-article'); }
         else setCurrentViewState('discover');
+      } else if (root === 'collections') {
+        const config = collectionBySlug(decodeURIComponent(slug || ''));
+        setActiveCollectionSlug(config?.slug || null);
+        setFilters(prev => ({
+          ...prev,
+          category: config?.category || 'all',
+          texture: (config?.texture as FilterState['texture']) || 'all',
+          searchQuery: ''
+        }));
+        setCurrentViewState('shop');
       } else {
+        if (root === 'shop') setActiveCollectionSlug(null);
         const staticViews: Record<string, ViewType> = {
           'shop': 'shop', 'wishlist': 'wishlist',
           'checkout': 'checkout', 'order-confirmation': 'order-confirmation',
@@ -709,8 +737,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   // Filters
   const [filters, setFilters] = useState<FilterState>({
-    category: 'all',
-    texture: 'all',
+    category: initialCollection?.category || 'all',
+    texture: (initialCollection?.texture as FilterState['texture']) || 'all',
     length: 'all',
     density: 'all',
     lace: 'all',
@@ -718,6 +746,24 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     sortBy: 'featured',
     searchQuery: ''
   });
+
+  // Navigate to an indexable collection landing page (/collections/:slug).
+  const setCollection = useCallback((slug: string | null) => {
+    const config = collectionBySlug(slug);
+    setActiveCollectionSlug(config?.slug || null);
+    setFilters(prev => ({
+      ...prev,
+      category: config?.category || 'all',
+      texture: (config?.texture as FilterState['texture']) || 'all',
+      searchQuery: ''
+    }));
+    setCurrentViewState('shop');
+    const path = config ? `/collections/${config.slug}` : '/shop';
+    if (path !== `${window.location.pathname}${window.location.search}`) {
+      window.history.pushState({}, '', path);
+    }
+    track('page_view', { path });
+  }, []);
 
   // Coupon (server is the single source of truth)
   const [couponCode, setCouponCode] = useState('');
@@ -956,6 +1002,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setFilters,
       resetFilters,
       filteredProducts,
+      activeCollectionSlug,
+      setCollection,
       cart,
       addToCart,
       removeFromCart,

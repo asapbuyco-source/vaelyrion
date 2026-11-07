@@ -3,9 +3,10 @@ import { ArrowRight } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { CategoryType } from '../../types';
 import { SmartImage } from '../common/SmartImage';
+import { CATEGORY_TO_COLLECTION } from '../../data/collections';
 
 export const CategoryVisuals: React.FC = () => {
-  const { setCurrentView, setFilters } = useStore();
+  const { setCurrentView, setFilters, setCollection } = useStore();
 
   const categories = [
     {
@@ -51,6 +52,11 @@ export const CategoryVisuals: React.FC = () => {
   ];
 
   const handleClick = (cat: CategoryType) => {
+    const collectionSlug = CATEGORY_TO_COLLECTION[cat];
+    if (collectionSlug) {
+      setCollection(collectionSlug);
+      return;
+    }
     setFilters(prev => ({ ...prev, category: cat, searchQuery: '' }));
     setCurrentView('shop');
   };
@@ -82,9 +88,10 @@ export const CategoryVisuals: React.FC = () => {
       {/* Masonry-style category grid */}
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 auto-rows-[220px] lg:auto-rows-[200px]">
         {categories.map((item, idx) => (
-          <div
+          <a
             key={idx}
-            onClick={() => handleClick(item.category)}
+            href={CATEGORY_TO_COLLECTION[item.category] ? `/collections/${CATEGORY_TO_COLLECTION[item.category]}` : '/shop'}
+            onClick={(event) => { event.preventDefault(); handleClick(item.category); }}
             className={`group relative overflow-hidden rounded-none cursor-pointer shadow-lg hover:shadow-2xl transition-all duration-500 ${item.span}`}
           >
             <SmartImage
@@ -93,6 +100,8 @@ export const CategoryVisuals: React.FC = () => {
               fallbackKind={item.category === 'accessories' ? 'care' : 'editorial'}
               className="w-full h-full object-cover object-center transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.06]"
               loading={idx < 2 ? 'eager' : 'lazy'}
+              width={600}
+              height={400}
             />
 
             {/* Gradient overlay */}
@@ -118,7 +127,7 @@ export const CategoryVisuals: React.FC = () => {
                 <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform duration-300" />
               </div>
             </div>
-          </div>
+          </a>
         ))}
       </div>
     </section>

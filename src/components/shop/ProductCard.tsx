@@ -75,6 +75,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, animationDela
           style={{ transform: isHovered ? 'scale(1.05)' : 'scale(1)' }}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : 'auto'}
+          width={600}
+          height={800}
         />
 
         {/* Gradient overlay at bottom */}

@@ -11,6 +11,36 @@ declare global {
 }
 
 const VISITOR_STORAGE_KEY = 'tanelia_chat_visitor';
+const TAWK_SRC = 'https://embed.tawk.to/6ac84384fc857134ca45d4bd/1k4f4fh10';
+
+// Tawk.to is loaded on demand (first chat interaction) instead of on first paint,
+// which keeps the storefront bundle and main thread free for Core Web Vitals.
+let tawkLoader: Promise<void> | null = null;
+
+const ensureTawk = (): Promise<void> => {
+  if (tawkLoader) return tawkLoader;
+  tawkLoader = new Promise<void>((resolve) => {
+    const api: any = (window.Tawk_API = window.Tawk_API || {});
+    window.Tawk_LoadStart = new Date();
+    api.onLoad = () => {
+      if (typeof api.hideWidget === 'function') api.hideWidget();
+      resolve();
+    };
+    api.onChatMinimized = () => {
+      if (typeof api.hideWidget === 'function') api.hideWidget();
+    };
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = TAWK_SRC;
+    script.charset = 'UTF-8';
+    script.crossOrigin = '*';
+    script.onerror = () => resolve();
+    document.head.appendChild(script);
+    // Never leave the chat flow hanging if Tawk is slow or blocked.
+    setTimeout(resolve, 8000);
+  });
+  return tawkLoader;
+};
 
 interface ChatVisitor {
   name: string;
@@ -50,17 +80,6 @@ export const LiveChat: React.FC = () => {
     }));
   }, [authUser]);
 
-  // Identify a returning visitor with Tawk as early as possible.
-  useEffect(() => {
-    if (!visitor) return;
-    const identify = () => {
-      if (window.Tawk_API) window.Tawk_API.visitor = { name: visitor.name, email: visitor.email };
-    };
-    identify();
-    const retry = setTimeout(identify, 3000);
-    return () => clearTimeout(retry);
-  }, [visitor]);
-
   // Keep checkout focused: minimize the chat when entering it.
   useEffect(() => {
     if (currentView === 'checkout' && typeof window.Tawk_API?.minimize === 'function') {
@@ -78,7 +97,8 @@ export const LiveChat: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isModalOpen]);
 
-  const openWidget = (visitorData: ChatVisitor) => {
+  const openWidget = async (visitorData: ChatVisitor) => {
+    await ensureTawk();
     const tawk = window.Tawk_API;
     if (!tawk) return;
     tawk.visitor = { name: visitorData.name, email: visitorData.email };
@@ -91,11 +111,13 @@ export const LiveChat: React.FC = () => {
 
   const handleLauncherClick = () => {
     if (visitor) {
-      openWidget(visitor);
+      void openWidget(visitor);
       return;
     }
     setError(null);
     setIsModalOpen(true);
+    // Start loading Tawk while the visitor fills in their email.
+    void ensureTawk();
     setTimeout(() => emailInputRef.current?.focus(), 60);
   };
 
@@ -115,7 +137,7 @@ export const LiveChat: React.FC = () => {
     }
     setVisitor(visitorData);
     setIsModalOpen(false);
-    openWidget(visitorData);
+    void openWidget(visitorData);
   };
 
   if (currentView === 'checkout') return null;

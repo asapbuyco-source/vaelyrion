@@ -12,7 +12,9 @@ const formatArticle = (article: any) => ({
   author: article.author || 'Tanelia Editorial',
   date: article.published_at ? new Date(article.published_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '',
   featuredProductIds: [],
-  content: String(article.content || '').split(/\n\s*\n/).map((paragraph: string) => paragraph.replace(/^#{1,6}\s+/gm, '').trim()).filter(Boolean),
+  // Preserve markdown-style headings and lists so the article renderer can emit
+  // real H2/H3/UL structure (better on-page SEO than flat paragraphs).
+  content: String(article.content || '').split(/\n\s*\n/).map((paragraph: string) => paragraph.trim()).filter(Boolean),
   quote: undefined,
   tags: article.focus_keyword ? [article.focus_keyword] : [],
   slug: article.slug,

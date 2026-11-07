@@ -10,7 +10,8 @@ export const Header: React.FC = () => {
   const { 
     currentView, setCurrentView, cartCount, wishlist,
     setIsCartDrawerOpen, currency, setCurrency,
-    filters, setFilters, siteSettings
+    filters, setFilters, siteSettings,
+    setCollection, activeCollectionSlug
   } = useStore();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -33,14 +34,24 @@ export const Header: React.FC = () => {
     }
   };
 
-  const navItems: { label: string; view: ViewType; category?: string }[] = [
-    { label: 'New Arrivals', view: 'shop', category: 'new-arrivals' },
-    { label: 'Collection', view: 'shop' },
-    { label: 'Wigs', view: 'shop', category: 'wigs' },
-    { label: 'Bundles', view: 'shop', category: 'bundles' },
-    { label: 'About Tanelia', view: 'about' },
-    { label: 'Client Services', view: 'contact' },
+  // Real anchors (not buttons) so Google can crawl the site structure and
+  // surface sitelinks. onClick keeps the SPA navigation for visitors.
+  const navItems: { label: string; href: string; view: ViewType; collection?: string }[] = [
+    { label: 'Shop All', href: '/shop', view: 'shop' },
+    { label: 'Wigs', href: '/collections/wigs', view: 'shop', collection: 'wigs' },
+    { label: 'Bundles', href: '/collections/bundles', view: 'shop', collection: 'bundles' },
+    { label: 'Journal', href: '/journal', view: 'discover' },
+    { label: 'About', href: '/about', view: 'about' },
+    { label: 'Contact', href: '/contact', view: 'contact' },
   ];
+
+  const handleNav = (item: typeof navItems[number]) => {
+    if (item.collection) setCollection(item.collection);
+    else setCurrentView(item.view);
+  };
+
+  const isNavActive = (item: typeof navItems[number]) =>
+    item.collection ? currentView === 'shop' && activeCollectionSlug === item.collection : currentView === item.view;
 
   return (
     <header className={`sticky top-0 z-40 transition-all duration-300 ${
@@ -61,35 +72,37 @@ export const Header: React.FC = () => {
         <div className="flex items-center justify-between h-20 py-5">
           
           {/* Logo */}
-          <button 
-            onClick={() => { setCurrentView('home'); setFilters(p => ({ ...p, category: 'all', searchQuery: '' })); }}
+          <a
+            href="/"
+            aria-label="Tanelia home"
+            onClick={(event) => { event.preventDefault(); setCurrentView('home'); setFilters(p => ({ ...p, category: 'all', searchQuery: '' })); }}
             className="text-left cursor-pointer focus-visible:outline-none group"
           >
             <img
-              src="/brand/tanelia-logo.png"
+              src="/brand/tanelia-logo.webp"
               alt="Tanelia"
+              width={440}
+              height={147}
               className="brand-logo brand-logo-header w-[140px] sm:w-[220px] h-auto object-contain transition-opacity duration-300 group-hover:opacity-75"
             />
-          </button>
+          </a>
 
           {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-7">
-            {navItems.map((item, idx) => (
-              <button
-                key={idx}
-                onClick={() => {
-                  if (item.category) setFilters(p => ({ ...p, category: item.category as any, searchQuery: '' }));
-                  setCurrentView(item.view);
-                }}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(event) => { event.preventDefault(); handleNav(item); }}
                 className={`text-[13px] tracking-[0.12em] uppercase font-medium transition-colors whitespace-nowrap cursor-pointer py-1 relative group ${
-                  currentView === item.view ? 'text-[#141414] font-semibold' : 'text-stone-500 hover:text-[#141414]'
+                  isNavActive(item) ? 'text-[#141414] font-semibold' : 'text-stone-500 hover:text-[#141414]'
                 }`}
               >
                 {item.label}
                 <span className={`absolute bottom-0 left-0 h-[1.5px] bg-[#B5935A] transition-all duration-300 ${
-                  currentView === item.view ? 'w-full' : 'w-0 group-hover:w-full'
+                  isNavActive(item) ? 'w-full' : 'w-0 group-hover:w-full'
                 }`} />
-              </button>
+              </a>
             ))}
           </nav>
 
@@ -189,8 +202,10 @@ export const Header: React.FC = () => {
           <div className="max-w-3xl mx-auto">
             <div className="flex justify-center mb-5">
               <img
-                src="/brand/tanelia-logo.png"
+                src="/brand/tanelia-logo.webp"
                 alt="Tanelia"
+                width={440}
+                height={147}
                 className="brand-logo w-[170px] sm:w-[205px] h-auto object-contain"
               />
             </div>
@@ -231,18 +246,15 @@ export const Header: React.FC = () => {
       {isMobileMenuOpen && (
         <div className="lg:hidden absolute top-full left-0 right-0 h-[calc(100vh-73px)] bg-[#FAF8F5]/98 backdrop-blur-xl border-t border-[#141414]/8 px-6 py-6 space-y-5 shadow-xl overflow-y-auto pb-32">
           <div className="space-y-1">
-            {navItems.map((item, idx) => (
-              <button
-                key={idx}
-                onClick={() => {
-                  if (item.category) setFilters(p => ({ ...p, category: item.category as any, searchQuery: '' }));
-                  setCurrentView(item.view);
-                  setIsMobileMenuOpen(false);
-                }}
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={(event) => { event.preventDefault(); handleNav(item); setIsMobileMenuOpen(false); }}
                 className="block w-full text-left py-3 px-4 text-sm font-medium text-stone-700 hover:text-[#141414] hover:bg-[#EFEAE4]/60 rounded-xl transition-all uppercase tracking-widest"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </div>
 
@@ -263,18 +275,6 @@ export const Header: React.FC = () => {
                 ))}
               </div>
             </div>
-            <button
-              onClick={() => { setCurrentView('discover'); setIsMobileMenuOpen(false); }}
-              className="w-full text-left py-3 px-4 text-sm font-medium text-stone-700 hover:text-[#141414] hover:bg-[#EFEAE4]/60 rounded-xl transition-all uppercase tracking-widest"
-            >
-              The Journal
-            </button>
-            <button
-              onClick={() => { setCurrentView('contact'); setIsMobileMenuOpen(false); }}
-              className="w-full text-left py-3 px-4 text-sm font-medium text-stone-700 hover:text-[#141414] hover:bg-[#EFEAE4]/60 rounded-xl transition-all uppercase tracking-widest"
-            >
-              Client Services
-            </button>
             <button
               onClick={() => { setCurrentView('account'); setIsMobileMenuOpen(false); }}
               className="w-full text-left py-3 px-4 text-sm font-medium text-stone-700 hover:text-[#141414] hover:bg-[#EFEAE4]/60 rounded-xl transition-all uppercase tracking-widest"

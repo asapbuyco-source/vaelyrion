@@ -59,7 +59,7 @@ export const PackagingUnboxingShowcase: React.FC = () => {
                     <span className="w-5 h-5 rounded-full bg-[#FAF5ED] border border-[#E8DFC8] flex items-center justify-center shrink-0">
                       <Check className="w-3 h-3 text-[#B5935A]" />
                     </span>
-                    <h4 className="font-serif text-sm font-semibold text-stone-900">{item.title}</h4>
+                    <h3 className="font-serif text-sm font-semibold text-stone-900">{item.title}</h3>
                   </div>
                   <p className="text-[11px] text-stone-400 font-light leading-relaxed pl-7">{item.desc}</p>
                 </div>

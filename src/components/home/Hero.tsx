@@ -45,7 +45,7 @@ export const Hero: React.FC = () => {
               transition: 'all 0.7s cubic-bezier(0.25,0.46,0.45,0.94) 0.2s'
             }}>
               <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl xl:text-[5.5rem] font-semibold text-[#141414] leading-[1.01] tracking-tight text-balance">
-                Luxury hair.<br />
+                Single-donor hair.<br />
                 <span className="italic text-[#8E7348]">Effortlessly</span><br />
                 yours.
               </h1>
@@ -110,6 +110,10 @@ export const Hero: React.FC = () => {
                 alt="Tanelia luxury hair piece from the collection"
                 fallbackKind="editorial"
                 className="w-full h-full object-cover object-center"
+                width={800}
+                height={1000}
+                loading="eager"
+                fetchPriority="high"
               />
               {/* Subtle overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />

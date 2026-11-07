@@ -12,6 +12,8 @@ import {
 import { useStore } from '../../context/StoreContext';
 import { CategoryType, HairTexture, LaceType, HairDensity } from '../../types';
 import { ProductCard } from './ProductCard';
+import { COLLECTIONS, CATEGORY_TO_COLLECTION, collectionBySlug } from '../../data/collections';
+import { Breadcrumbs } from '../common/Breadcrumbs';
 
 export const ShopPage: React.FC = () => {
   const { 
@@ -19,8 +21,13 @@ export const ShopPage: React.FC = () => {
     filters, 
     setFilters, 
     resetFilters,
-    siteSettings
+    siteSettings,
+    activeCollectionSlug,
+    setCollection,
+    setCurrentView
   } = useStore();
+
+  const activeCollection = collectionBySlug(activeCollectionSlug);
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
@@ -58,6 +65,18 @@ export const ShopPage: React.FC = () => {
   return (
     <div className="bg-[#FAF8F5] min-h-screen pb-28">
       
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/', onClick: () => setCurrentView('home') },
+          ...(activeCollection
+            ? [
+                { label: 'Shop', href: '/shop', onClick: () => setCollection(null) },
+                { label: activeCollection.h1 },
+              ]
+            : [{ label: 'Shop' }]),
+        ]}
+      />
+
       {/* Editorial Category Header */}
       <div className="bg-gradient-to-b from-[#F4EFEA] to-[#FAF8F5] border-b border-[#141414]/8 py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto text-center space-y-4">
@@ -65,18 +84,22 @@ export const ShopPage: React.FC = () => {
             The Tanelia Collection
           </p>
           <h1 className="font-serif text-3xl sm:text-5xl font-medium text-[#141414]">
-            {filters.category === 'all' && 'The Complete Collection'}
-            {filters.category === 'wigs' && 'HD Swiss Lace Wigs'}
-            {filters.category === 'bundles' && 'Raw Virgin Bundles'}
-            {filters.category === 'frontals' && '13x6 HD Frontals'}
-            {filters.category === 'closures' && '5x5 Closures'}
-            {filters.category === 'extensions' && 'Clip-In Extensions'}
-            {filters.category === 'accessories' && 'Silk & Care Kits'}
-            {filters.category === 'new-arrivals' && 'New Arrivals'}
-            {filters.category === 'best-sellers' && 'Best Sellers'}
+            {activeCollection ? activeCollection.h1 : (
+              <>
+                {filters.category === 'all' && 'The Complete Collection'}
+                {filters.category === 'wigs' && 'HD Swiss Lace Wigs'}
+                {filters.category === 'bundles' && 'Raw Virgin Bundles'}
+                {filters.category === 'frontals' && '13x6 HD Frontals'}
+                {filters.category === 'closures' && '5x5 Closures'}
+                {filters.category === 'extensions' && 'Clip-In Extensions'}
+                {filters.category === 'accessories' && 'Silk & Care Kits'}
+                {filters.category === 'new-arrivals' && 'New Arrivals'}
+                {filters.category === 'best-sellers' && 'Best Sellers'}
+              </>
+            )}
           </h1>
-          <p className="text-sm text-stone-500 font-light max-w-md mx-auto">
-            Single-donor hair, hand-finished lace, and considered care from selection to arrival.
+          <p className="text-sm text-stone-500 font-light max-w-xl mx-auto">
+            {activeCollection ? activeCollection.intro : 'Single-donor hair, hand-finished lace, and considered care from selection to arrival.'}
           </p>
 
           {/* Category pills — scrollable row on mobile, centered wrap on desktop */}
@@ -85,7 +108,11 @@ export const ShopPage: React.FC = () => {
               {categories.map((cat) => (
                 <button
                   key={cat.id}
-                  onClick={() => setFilters(prev => ({ ...prev, category: cat.id }))}
+                  onClick={() => {
+                    const collectionSlug = CATEGORY_TO_COLLECTION[cat.id];
+                    if (collectionSlug) setCollection(collectionSlug);
+                    else setCollection(null);
+                  }}
                   className={`shrink-0 py-2.5 px-5 text-xs tracking-wider uppercase font-semibold rounded-full transition-all duration-200 whitespace-nowrap cursor-pointer ${
                     filters.category === cat.id
                       ? 'bg-[#141414] text-white shadow-sm'
@@ -94,6 +121,22 @@ export const ShopPage: React.FC = () => {
                 >
                   {cat.label}
                 </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Texture collections — real links for crawlers, SPA navigation for visitors */}
+          <div className="pt-2 pb-1">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.18em] text-stone-500">
+              {COLLECTIONS.filter((collection) => collection.texture).map((collection) => (
+                <a
+                  key={collection.slug}
+                  href={`/collections/${collection.slug}`}
+                  onClick={(event) => { event.preventDefault(); setCollection(collection.slug); }}
+                  className={`transition-colors hover:text-[#B5935A] ${activeCollectionSlug === collection.slug ? 'text-[#B5935A] font-semibold' : ''}`}
+                >
+                  {collection.label}
+                </a>
               ))}
             </div>
           </div>

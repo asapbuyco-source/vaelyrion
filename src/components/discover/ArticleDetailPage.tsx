@@ -3,6 +3,55 @@ import { ArrowLeft, Clock, Share2, Sparkles, BookOpen, ShoppingBag } from 'lucid
 import { useStore } from '../../context/StoreContext';
 import { ProductCard } from '../shop/ProductCard';
 import { SmartImage } from '../common/SmartImage';
+import { Breadcrumbs } from '../common/Breadcrumbs';
+
+// Minimal inline markdown: **bold** and [label](url) — used for internal links.
+const renderInline = (text: string): React.ReactNode[] => {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*)/g).filter(Boolean);
+  return parts.map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const isExternal = /^https?:\/\//i.test(link[2]);
+      return (
+        <a
+          key={index}
+          href={link[2]}
+          className="text-[#8E7348] underline decoration-[#B5935A]/40 underline-offset-2 hover:text-[#141414] transition-colors"
+          {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {link[1]}
+        </a>
+      );
+    }
+    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+    if (bold) return <strong key={index} className="font-semibold text-stone-900">{bold[1]}</strong>;
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+};
+
+const renderBlock = (block: string, index: number) => {
+  if (block.startsWith('### ')) {
+    return <h3 key={index} className="font-serif text-xl font-medium text-stone-900 pt-2">{renderInline(block.slice(4))}</h3>;
+  }
+  if (block.startsWith('## ')) {
+    return <h2 key={index} className="font-serif text-2xl sm:text-3xl font-medium text-stone-900 pt-4">{renderInline(block.slice(3))}</h2>;
+  }
+  const lines = block.split('\n');
+  if (lines.length > 0 && lines.every((line) => line.trim().startsWith('- '))) {
+    return (
+      <ul key={index} className="list-disc pl-5 space-y-2 marker:text-[#B5935A]">
+        {lines.map((line, lineIndex) => (
+          <li key={lineIndex}>{renderInline(line.trim().slice(2))}</li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <p key={index} className={index === 0 ? 'first-letter:text-4xl first-letter:font-serif first-letter:float-left first-letter:mr-2 first-letter:text-[#8E7348]' : ''}>
+      {renderInline(block)}
+    </p>
+  );
+};
 
 export const ArticleDetailPage: React.FC = () => {
   const { 
@@ -27,6 +76,14 @@ export const ArticleDetailPage: React.FC = () => {
   return (
     <div className="bg-[#FAF8F5] min-h-screen pb-24">
       
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/', onClick: () => setCurrentView('home') },
+          { label: 'Journal', href: '/journal', onClick: () => setCurrentView('discover') },
+          { label: article.title },
+        ]}
+      />
+
       {/* Top Breadcrumb */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-b border-[#141414]/6">
         <div className="flex items-center justify-between text-xs text-stone-500 font-light">
@@ -99,11 +156,7 @@ export const ArticleDetailPage: React.FC = () => {
 
         {/* Body Paragraphs */}
         <div className="space-y-6 text-sm sm:text-base text-stone-800 leading-relaxed font-light">
-          {article.content.map((p, idx) => (
-            <p key={idx} className={idx === 0 ? 'first-letter:text-4xl first-letter:font-serif first-letter:float-left first-letter:mr-2 first-letter:text-[#8E7348]' : ''}>
-              {p}
-            </p>
-          ))}
+          {article.content.map((block, idx) => renderBlock(block, idx))}
         </div>
 
         {/* Tags */}
