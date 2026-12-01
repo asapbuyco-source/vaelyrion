@@ -85,7 +85,7 @@ export const AboutPage: React.FC = () => {
             <div className="bg-white border border-[#141414]/8 p-6 rounded-xs space-y-2 text-center shadow-xs">
               <Truck className="w-6 h-6 text-[#B5935A] mx-auto" />
               <h4 className="font-serif text-base font-semibold text-stone-900">Oslo Preparation</h4>
-              <p className="text-xs text-stone-500 font-light">Every piece is received, inspected, and prepared in Norway before delivery.</p>
+              <p className="text-xs text-stone-500 font-light">Every piece is received, inspected, and prepared at our Oslo fulfilment hub before delivery.</p>
             </div>
             <div className="bg-white border border-[#141414]/8 p-6 rounded-xs space-y-2 text-center shadow-xs">
               <Sparkles className="w-6 h-6 text-[#B5935A] mx-auto" />

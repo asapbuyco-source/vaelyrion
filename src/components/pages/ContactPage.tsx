@@ -59,6 +59,7 @@ export const ContactPage: React.FC = () => {
             <a className="text-sm text-[#8E7348] underline underline-offset-4" href="tel:+16728720703">+1 672 872 0703</a>
             <a className="block text-sm text-[#8E7348] underline underline-offset-4" href={SOCIAL_LINKS.whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             <p className="text-xs text-stone-500 leading-relaxed">Prefer to talk it through? Call us or message on WhatsApp for texture, sizing, and order advice.</p>
+            <p className="text-[11px] text-stone-400 leading-relaxed">+1 672 872 0703 is our international Client Services line (calls and WhatsApp), not a Norwegian landline. Orders are prepared and dispatched from Oslo.</p>
           </div>
           <div className="luxury-box p-6 space-y-4">
             <div className="w-11 h-11 bg-[#F4EBDD] flex items-center justify-center"><Mail className="w-5 h-5 text-[#8E7348]" /></div>
@@ -80,6 +81,7 @@ export const ContactPage: React.FC = () => {
             <div className="w-11 h-11 bg-[#F4EBDD] flex items-center justify-center"><MapPin className="w-5 h-5 text-[#8E7348]" /></div>
             <h2 className="font-serif text-xl text-stone-900">Based in Oslo</h2>
             <p className="text-sm text-stone-600 leading-relaxed">Tanelia is based in Oslo, Norway. Orders are inspected and prepared here before dispatch.</p>
+            <p className="text-xs text-stone-500 leading-relaxed">Fulfilment & returns: Karenslyst Allé 16, 0278 Oslo. This is a logistics hub, not a walk-in salon.</p>
             <div className="flex items-center gap-2 text-xs text-stone-500"><Clock className="w-4 h-4 text-[#B5935A]" /> Monday–Friday · 09:00–17:00 CET</div>
           </div>
         </div>

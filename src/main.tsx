@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './fonts.css';
 
 // Optional GA4 — set VITE_GA_MEASUREMENT_ID to enable Google Analytics.
 const gaMeasurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;

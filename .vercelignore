@@ -1,0 +1,20 @@
+# Build artifacts and dependencies (rebuilt by Vercel)
+dist
+.vercel
+node_modules
+
+# Operator tooling, research and local reports (not needed at runtime)
+server/content
+server/media
+server/scrape
+server/seed.ts
+server/seo
+supabase
+assets
+metadata.json
+generate_intl_blogs.ts
+insert_blogs.ts
+phase1_seo.ts
+link-city-hubs.tmp.ts
+link-tier2-hubs.tmp.ts
+download-fonts.tmp.cjs

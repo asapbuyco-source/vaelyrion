@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { buildSrcSet } from '../../lib/images';
 
 /**
  * Curated, always-available fallbacks so a broken source (e.g. an expired
@@ -28,16 +29,21 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   fallbackKind = 'hair',
   className,
   loading = 'lazy',
+  srcSet,
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
   ...rest
 }) => {
   const [errored, setErrored] = useState(false);
   const resolved = errored ? FALLBACKS[fallbackKind] : src;
+  const resolvedSrcSet = srcSet ?? (errored ? undefined : buildSrcSet(src));
 
   return (
     <img
       src={resolved}
       alt={alt}
       loading={loading}
+      srcSet={resolvedSrcSet}
+      sizes={resolvedSrcSet ? sizes : undefined}
       onError={() => {
         if (!errored) setErrored(true);
       }}
