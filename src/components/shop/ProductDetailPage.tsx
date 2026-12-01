@@ -27,6 +27,25 @@ import { CATEGORY_TO_COLLECTION, collectionBySlug } from '../../data/collections
 import { lengthSurchargeEuros } from '../../lib/pricing';
 import { track } from '../../lib/analytics';
 
+const PRODUCT_FAQS = [
+  {
+    q: 'How long does delivery take?',
+    a: 'In-stock pieces ship within 24 hours and arrive in 2–4 business days in Norway, Sweden and Denmark, or 3–5 business days in the EU and UK. Made-to-order pieces take 10–18 business days.',
+  },
+  {
+    q: 'Can I return this piece?',
+    a: 'Yes — within 14 days of delivery, provided the lace is untouched, the hygiene seal is intact and the original packaging is complete.',
+  },
+  {
+    q: 'Is the hair single-donor?',
+    a: 'Yes. Every bundle and unit is selected for cuticle alignment from a single donor, which is why it tangles less and lasts for years.',
+  },
+  {
+    q: 'How should I care for it?',
+    a: 'Wash with sulphate-free shampoo, condition mid-length to ends, dry on a stand and store in silk. Avoid rubbing or wringing the lace.',
+  },
+];
+
 export const ProductDetailPage: React.FC = () => {
   const { 
     selectedProduct, 
@@ -36,6 +55,7 @@ export const ProductDetailPage: React.FC = () => {
     toggleWishlist, 
     isInWishlist, 
     products,
+    articles,
     showToast,
     setCollection
   } = useStore();
@@ -148,6 +168,14 @@ export const ProductDetailPage: React.FC = () => {
   const relatedProducts = products
     .filter(p => p.id !== product.id && (p.category === product.category || p.isTrending))
     .slice(0, 3);
+
+  // Related reading — match by texture/category, fall back to the latest guides.
+  const matchedGuides = articles.filter((entry) => {
+    const haystack = `${entry.title} ${entry.category} ${entry.tags?.join(' ') || ''}`.toLowerCase();
+    return product.textures.some((texture) => haystack.includes(texture.toLowerCase()))
+      || haystack.includes(product.category);
+  });
+  const relatedGuides = (matchedGuides.length > 0 ? matchedGuides : articles).slice(0, 3);
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen pb-24">
@@ -638,7 +666,12 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           {(product.reviewCount || 0) > 0 && (product.rating || 0) > 0 ? (
-            <p className="text-xs text-stone-500">Reviews will appear here once clients share their experience.</p>
+            <div className="bg-white border border-[#141414]/10 rounded-sm p-5">
+              <p className="font-serif text-lg text-stone-900">Rated {product.rating} / 5</p>
+              <p className="text-xs text-stone-500 font-light mt-1">
+                Based on {product.reviewCount} verified client review{product.reviewCount === 1 ? '' : 's'}.
+              </p>
+            </div>
           ) : (
             <div className="p-10 bg-white border border-[#141414]/10 rounded-sm text-center space-y-3">
               <Star className="w-6 h-6 text-[#B5935A] mx-auto" />
@@ -649,6 +682,45 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* Product FAQ + related reading */}
+        <section className="mt-14 pt-10 border-t border-[#141414]/10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div>
+              <h2 className="font-serif text-2xl text-stone-900">Questions, answered</h2>
+              <div className="mt-4 space-y-2">
+                {PRODUCT_FAQS.map((faq) => (
+                  <details key={faq.q} className="bg-white border border-[#141414]/10 rounded-sm px-4 py-3">
+                    <summary className="font-serif text-sm text-stone-900 cursor-pointer">{faq.q}</summary>
+                    <p className="text-xs text-stone-600 font-light mt-2 leading-relaxed">{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h2 className="font-serif text-2xl text-stone-900">Related reading</h2>
+              <ul className="mt-4 space-y-3">
+                {relatedGuides.map((entry) => (
+                  <li key={entry.id}>
+                    <a
+                      href={entry.slug ? `/journal/${entry.slug}` : '/journal'}
+                      className="group block"
+                    >
+                      <span className="text-[10px] uppercase tracking-wider text-[#B5935A]">{entry.category}</span>
+                      <span className="block font-serif text-base text-stone-900 group-hover:text-[#8E7348] transition-colors leading-snug">
+                        {entry.title}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5 flex flex-wrap gap-4 text-[11px] uppercase tracking-wider font-semibold">
+                <a href="/size-guide" onClick={(event) => { event.preventDefault(); setCurrentView('size-guide'); }} className="text-[#8E7348] hover:text-[#141414]">Size guide</a>
+                <a href="/compare" onClick={(event) => { event.preventDefault(); setCurrentView('compare'); }} className="text-[#8E7348] hover:text-[#141414]">Compare lace & textures</a>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (

@@ -220,6 +220,8 @@ export type ViewType =
   | 'shipping-policy'
   | 'returns-policy'
   | 'contact'
+  | 'size-guide'
+  | 'compare'
   | 'admin';
 
 interface Toast {
@@ -271,6 +273,7 @@ interface StoreContextType {
   // Collections
   activeCollectionSlug: string | null;
   setCollection: (slug: string | null) => void;
+  setSearchQuery: (query: string) => void;
 
   // Cart
   cart: CartItem[];
@@ -397,7 +400,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       'checkout': 'checkout', 'order-confirmation': 'order-confirmation',
       'tracking': 'tracking', 'account': 'account', 'about': 'about',
       'faq': 'faq', 'contact': 'contact', 'shipping-policy': 'shipping-policy',
-      'returns-policy': 'returns-policy', 'admin': 'admin'
+      'returns-policy': 'returns-policy', 'size-guide': 'size-guide', 'compare': 'compare',
+      'admin': 'admin'
     };
     return staticViews[root] || 'home';
   });
@@ -506,6 +510,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       case 'contact': return '/contact';
       case 'shipping-policy': return '/shipping-policy';
       case 'returns-policy': return '/returns-policy';
+      case 'size-guide': return '/size-guide';
+      case 'compare': return '/compare';
       case 'admin': return '/admin';
     }
   };
@@ -588,8 +594,15 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           'checkout': 'checkout', 'order-confirmation': 'order-confirmation',
           'tracking': 'tracking', 'account': 'account', 'about': 'about',
           'faq': 'faq', 'contact': 'contact', 'shipping-policy': 'shipping-policy',
-          'returns-policy': 'returns-policy', 'admin': 'admin'
+          'returns-policy': 'returns-policy', 'size-guide': 'size-guide', 'compare': 'compare',
+          'admin': 'admin'
         };
+        if (root === 'shop') {
+          const searchParam = new URLSearchParams(window.location.search).get('search');
+          if (searchParam !== null) {
+            setFilters(prev => ({ ...prev, searchQuery: searchParam, category: 'all' }));
+          }
+        }
         setCurrentViewState(staticViews[root] || 'home');
       }
     };
@@ -744,7 +757,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     lace: 'all',
     availability: 'all',
     sortBy: 'featured',
-    searchQuery: ''
+    searchQuery: new URLSearchParams(window.location.search).get('search') || ''
   });
 
   // Navigate to an indexable collection landing page (/collections/:slug).
@@ -763,6 +776,16 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       window.history.pushState({}, '', path);
     }
     track('page_view', { path });
+  }, []);
+
+  // URL-addressable search (supports WebSite SearchAction and shareable links).
+  const setSearchQuery = useCallback((query: string) => {
+    const search = query.trim();
+    setActiveCollectionSlug(null);
+    setFilters(prev => ({ ...prev, category: 'all', searchQuery: search }));
+    setCurrentViewState('shop');
+    window.history.pushState({}, '', search ? `/shop?search=${encodeURIComponent(search)}` : '/shop');
+    if (search) track('search', { value: search.slice(0, 80) });
   }, []);
 
   // Coupon (server is the single source of truth)
@@ -1004,6 +1027,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       filteredProducts,
       activeCollectionSlug,
       setCollection,
+      setSearchQuery,
       cart,
       addToCart,
       removeFromCart,

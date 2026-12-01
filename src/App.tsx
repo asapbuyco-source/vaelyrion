@@ -16,17 +16,23 @@ import { ProductDetailPage } from './components/shop/ProductDetailPage';
 import { DiscoverPage } from './components/discover/DiscoverPage';
 import { ArticleDetailPage } from './components/discover/ArticleDetailPage';
 import { WishlistPage } from './components/wishlist/WishlistPage';
-import { CheckoutPage } from './components/checkout/CheckoutPage';
 import { OrderConfirmationPage } from './components/orders/OrderConfirmationPage';
 import { OrderTrackingPage } from './components/orders/OrderTrackingPage';
-import { AccountPage } from './components/account/AccountPage';
 import { AboutPage } from './components/pages/AboutPage';
 import { ShippingPolicyPage } from './components/pages/ShippingPolicyPage';
 import { ReturnsPolicyPage } from './components/pages/ReturnsPolicyPage';
 import { FaqPage } from './components/pages/FaqPage';
 import { ContactPage } from './components/pages/ContactPage';
+import { SizeGuidePage } from './components/pages/SizeGuidePage';
+import { ComparePage } from './components/pages/ComparePage';
 
-// Admin tooling is only needed for staff — keep it out of the storefront bundle.
+// Heavy, non-home views are split into their own chunks.
+const CheckoutPage = lazy(() =>
+  import('./components/checkout/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
+);
+const AccountPage = lazy(() =>
+  import('./components/account/AccountPage').then((module) => ({ default: module.AccountPage })),
+);
 const AdminPage = lazy(() =>
   import('./components/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
@@ -182,7 +188,20 @@ const AppContent: React.FC = () => {
             },
             areaServed: ['Norway', 'Sweden', 'Denmark', 'European Union']
           },
-          { '@type': 'WebSite', name: 'Tanelia', url: origin, inLanguage: 'en' },
+          { 
+            '@type': 'WebSite', 
+            name: 'Tanelia', 
+            url: origin, 
+            inLanguage: 'en',
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: {
+                '@type': 'EntryPoint',
+                urlTemplate: `${origin}/shop?search={search_term_string}`
+              },
+              'query-input': 'required name=search_term_string'
+            }
+          },
           {
             '@type': 'SiteNavigationElement',
             name: ['Shop All', 'HD Swiss Lace Wigs', 'Raw Hair Bundles', 'The Journal', 'About Tanelia', 'Contact', 'FAQ'],
@@ -216,32 +235,32 @@ const AppContent: React.FC = () => {
 
       {/* Main Dynamic View Content (with padding on mobile for the floating bottom navigation bar) */}
       <main className={`flex-1 ${!isFocusedView ? 'pb-24 lg:pb-0' : ''}`}>
-        {currentView === 'home' && <HomePage />}
-        {currentView === 'shop' && <ShopPage />}
-        {currentView === 'product' && <ProductDetailPage />}
-        {currentView === 'discover' && <DiscoverPage />}
-        {currentView === 'discover-article' && <ArticleDetailPage />}
-        {currentView === 'wishlist' && <WishlistPage />}
-        {currentView === 'checkout' && <CheckoutPage />}
-        {currentView === 'order-confirmation' && <OrderConfirmationPage />}
-        {currentView === 'tracking' && <OrderTrackingPage />}
-        {currentView === 'account' && <AccountPage />}
-        {currentView === 'about' && <AboutPage />}
-        {currentView === 'shipping-policy' && <ShippingPolicyPage />}
-        {currentView === 'returns-policy' && <ReturnsPolicyPage />}
-        {currentView === 'faq' && <FaqPage />}
-        {currentView === 'contact' && <ContactPage />}
-        {currentView === 'admin' && (
-          <Suspense
-            fallback={
-              <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
-                <div className="h-8 w-8 rounded-full border-2 border-[#B5935A]/30 border-t-[#B5935A] animate-spin" />
-              </div>
-            }
-          >
-            <AdminPage />
-          </Suspense>
-        )}
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
+              <div className="h-8 w-8 rounded-full border-2 border-[#B5935A]/30 border-t-[#B5935A] animate-spin" />
+            </div>
+          }
+        >
+          {currentView === 'home' && <HomePage />}
+          {currentView === 'shop' && <ShopPage />}
+          {currentView === 'product' && <ProductDetailPage />}
+          {currentView === 'discover' && <DiscoverPage />}
+          {currentView === 'discover-article' && <ArticleDetailPage />}
+          {currentView === 'wishlist' && <WishlistPage />}
+          {currentView === 'checkout' && <CheckoutPage />}
+          {currentView === 'order-confirmation' && <OrderConfirmationPage />}
+          {currentView === 'tracking' && <OrderTrackingPage />}
+          {currentView === 'account' && <AccountPage />}
+          {currentView === 'about' && <AboutPage />}
+          {currentView === 'shipping-policy' && <ShippingPolicyPage />}
+          {currentView === 'returns-policy' && <ReturnsPolicyPage />}
+          {currentView === 'faq' && <FaqPage />}
+          {currentView === 'contact' && <ContactPage />}
+          {currentView === 'size-guide' && <SizeGuidePage />}
+          {currentView === 'compare' && <ComparePage />}
+          {currentView === 'admin' && <AdminPage />}
+        </Suspense>
       </main>
 
       {/* Universal Footer (hidden on Checkout) */}

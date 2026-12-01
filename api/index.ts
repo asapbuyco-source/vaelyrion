@@ -116,6 +116,8 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
       { loc: `${origin}/`, priority: '1.0', freq: 'daily' },
       { loc: `${origin}/shop`, priority: '0.8', freq: 'daily' },
       { loc: `${origin}/journal`, priority: '0.7', freq: 'weekly' },
+      { loc: `${origin}/size-guide`, priority: '0.7', freq: 'monthly' },
+      { loc: `${origin}/compare`, priority: '0.7', freq: 'monthly' },
       { loc: `${origin}/about`, priority: '0.4', freq: 'monthly' },
       { loc: `${origin}/faq`, priority: '0.4', freq: 'monthly' },
       { loc: `${origin}/contact`, priority: '0.4', freq: 'monthly' },
@@ -169,6 +171,72 @@ ${urls.map(u => `  <url>
   } catch (error: any) {
     console.error('Sitemap generation failed:', error?.message || error);
     res.status(500).json({ error: 'Unable to generate sitemap' });
+  }
+});
+
+// Google Merchant Center product feed.
+app.get('/feed.xml', async (_req: Request, res: Response) => {
+  try {
+    const origin = process.env.SITE_URL || 'https://www.tanelia.shop';
+    const { data, error } = await supabase
+      .from('products')
+      .select('id, name, slug, description, selling_price, currency, is_preorder, categories(name, slug), product_images(image_url, sort_order)')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    const esc = (value: any): string => String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+    const clean = (value: any, max = 5000): string => esc(
+      String(value ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max),
+    );
+
+    const items = (data || []).map((product: any) => {
+      const images = (product.product_images || [])
+        .sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0))
+        .map((image: any) => image.image_url)
+        .filter(Boolean);
+      const image = images[0] || '/brand/tanelia-favicon.png';
+      const absoluteImage = /^https?:\/\//i.test(image) ? image : `${origin}${image}`;
+      const link = `${origin}/products/${encodeURIComponent(product.slug)}`;
+      const price = Number(product.selling_price || 0).toFixed(2);
+      const category = product.categories?.name || 'Hair Extensions';
+      const availability = product.is_preorder ? 'preorder' : 'in_stock';
+      return `    <item>
+      <g:id>${esc(product.id)}</g:id>
+      <g:title>${clean(product.name, 150)}</g:title>
+      <g:description>${clean(product.description || `${product.name} — single-donor hair prepared in Oslo.`, 5000)}</g:description>
+      <g:link>${esc(link)}</g:link>
+      <g:image_link>${esc(absoluteImage)}</g:image_link>
+      <g:price>${price} EUR</g:price>
+      <g:availability>${availability}</g:availability>
+      <g:condition>new</g:condition>
+      <g:brand>Tanelia</g:brand>
+      <g:google_product_category>Health &amp; Beauty &gt; Personal Care &gt; Hair Care &gt; Hair Extensions</g:google_product_category>
+      <g:product_type>${clean(category, 120)}</g:product_type>
+      <g:identifier_exists>no</g:identifier_exists>
+    </item>`;
+    }).join('\n');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Tanelia Product Feed</title>
+    <link>${origin}</link>
+    <description>Single-donor hair, HD Swiss lace wigs, raw bundles and extensions prepared in Oslo.</description>
+${items}
+  </channel>
+</rss>`;
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
+    res.send(xml);
+  } catch (error: any) {
+    console.error('Product feed failed:', error?.message || error);
+    res.status(500).json({ error: 'Unable to generate product feed' });
   }
 });
 
@@ -294,6 +362,9 @@ const injectMeta = (html: string, meta: MetaInput) => {
     );
   }
 
+  // Remove the shell's static homepage hreflang links; this page gets its own set.
+  output = output.replace(/[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>\r?\n?/g, '');
+
   return output.replace(
     '</head>',
     `${(meta.alternates || []).some((alt) => alt.hreflang === 'x-default') ? '' : `<link rel="alternate" hreflang="x-default" href="${canonical}" />\n`}${hreflang}\n</head>`,
@@ -319,6 +390,25 @@ const CATEGORY_LABELS: Record<string, string> = {
   extensions: 'Clip-In Extensions',
   accessories: 'Hair Care',
 };
+
+const PRODUCT_FAQ_ENTRIES = [
+  {
+    q: 'How long does delivery take?',
+    a: 'In-stock pieces ship within 24 hours and arrive in 2–4 business days in Norway, Sweden and Denmark, or 3–5 business days in the EU. Made-to-order pieces take 10–18 business days.',
+  },
+  {
+    q: 'Can I return this piece?',
+    a: 'Yes — within 14 days of delivery, provided the lace is untouched, the hygiene seal is intact and the original packaging is complete.',
+  },
+  {
+    q: 'Is the hair single-donor?',
+    a: 'Yes. Every bundle and unit is selected for cuticle alignment from a single donor, which is why it tangles less and lasts for years.',
+  },
+  {
+    q: 'How should I care for it?',
+    a: 'Wash with sulphate-free shampoo, condition mid-length to ends, dry on a stand and store in silk. Avoid rubbing or wringing the lace.',
+  },
+];
 
 app.get('/products/:slug', async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
@@ -379,6 +469,14 @@ app.get('/products/:slug', async (req: Request, res: Response) => {
               { '@type': 'ListItem', position: 2, name: 'Shop', item: `${origin}/shop` },
               { '@type': 'ListItem', position: 3, name: data.name, item: canonical },
             ],
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: PRODUCT_FAQ_ENTRIES.map((entry) => ({
+              '@type': 'Question',
+              name: entry.q,
+              acceptedAnswer: { '@type': 'Answer', text: entry.a },
+            })),
           },
         ],
       },
@@ -547,6 +645,33 @@ const FAQ_JSON_LD = {
   })),
 };
 
+const SIZE_GUIDE_FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      q: 'How do I measure my wig cap size?',
+      a: 'Measure around your head at the hairline, above the ears and around the nape. Under 54 cm is small, 54–56 cm is medium, and over 56 cm is large.',
+    },
+    {
+      q: 'How many hair bundles do I need?',
+      a: 'Fine hair needs 3 bundles up to 20 inches; medium hair 3–4; thick hair 4–5. Add a closure or frontal to finish the install, and one extra bundle for lengths of 24 inches or more.',
+    },
+    {
+      q: 'Does wavy or curly hair look shorter?',
+      a: 'Yes. Wave and curl patterns pull length up, so a 20-inch deep wave can sit like an 18-inch straight. Order one length longer than your target for textured patterns.',
+    },
+    {
+      q: 'Which lace should I choose for my skin tone?',
+      a: 'HD lace is the most undetectable in daylight and suits most tones. Transparent lace is more durable and blends well when tinted.',
+    },
+  ].map((entry) => ({
+    '@type': 'Question',
+    name: entry.q,
+    acceptedAnswer: { '@type': 'Answer', text: entry.a },
+  })),
+};
+
 // Static SPA pages that deserve server-rendered meta. Without these, a direct
 // request to /shop, /about, /faq, /contact or /journal would fall through to the
 // JSON 404 (the /:path* rewrites route bare paths into this function).
@@ -571,6 +696,14 @@ const STATIC_PAGE_META: Record<string, { title: string; description: string }> =
     title: 'Contact Tanelia | Client Services in Oslo',
     description: 'Contact Tanelia Client Services for help with textures, lace, sizing, delivery, and your order.',
   },
+  '/size-guide': {
+    title: 'Wig Size, Length & Density Guide | Tanelia',
+    description: 'Wig cap size chart, hair length conversion, density guide and a bundle quantity calculator for single-donor wigs and extensions.',
+  },
+  '/compare': {
+    title: 'Compare Lace, Textures & Construction | Tanelia',
+    description: 'Side-by-side comparisons: HD vs transparent lace, body wave vs deep wave, 13x6 frontal vs 5x5 closure, and single-donor vs blended remy.',
+  },
 };
 
 for (const [route, meta] of Object.entries(STATIC_PAGE_META)) {
@@ -580,7 +713,7 @@ for (const [route, meta] of Object.entries(STATIC_PAGE_META)) {
       canonical: `${SITE_ORIGIN}${route}`,
       lang: 'en',
       alternates: [{ hreflang: 'en', href: `${SITE_ORIGIN}${route}` }],
-      jsonLd: route === '/faq' ? FAQ_JSON_LD : undefined,
+      jsonLd: route === '/faq' ? FAQ_JSON_LD : route === '/size-guide' ? SIZE_GUIDE_FAQ_JSON_LD : undefined,
     });
   });
 }

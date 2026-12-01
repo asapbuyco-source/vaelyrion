@@ -38,6 +38,21 @@ export const HomePage: React.FC = () => {
       {/* 2. Category Visual Grid */}
       <CategoryVisuals />
 
+      {/* 2.25 Start here — sitelink signals for the main sections */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+        <div className="bg-white border border-[#141414]/10 rounded-sm p-5 sm:p-6">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[#B5935A] font-semibold mb-3">Start here</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-[11px] uppercase tracking-wider font-semibold">
+            <a href="/shop" onClick={(event) => { event.preventDefault(); setCurrentView('shop'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">Shop all</a>
+            <a href="/collections/wigs" onClick={(event) => { event.preventDefault(); setCollection('wigs'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">HD lace wigs</a>
+            <a href="/collections/bundles" onClick={(event) => { event.preventDefault(); setCollection('bundles'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">Raw bundles</a>
+            <a href="/size-guide" onClick={(event) => { event.preventDefault(); setCurrentView('size-guide'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">Size guide</a>
+            <a href="/compare" onClick={(event) => { event.preventDefault(); setCurrentView('compare'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">Compare</a>
+            <a href="/journal" onClick={(event) => { event.preventDefault(); setCurrentView('discover'); }} className="text-stone-600 hover:text-[#8E7348] transition-colors">Journal</a>
+          </div>
+        </div>
+      </section>
+
       {/* 2.5 Brand Story — Beauty, Refined. */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">

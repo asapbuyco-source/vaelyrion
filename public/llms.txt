@@ -25,13 +25,21 @@
 ## Guides by language
 - English: single-donor hair, HD lace vs transparent lace, body wave vs deep wave,
   glueless wig care, frontal vs closure, hair extensions in Oslo.
-- Norwegian: parykk i Oslo, hair extensions i Norge.
-- Swedish: peruk i äkta hår, hårförlängning i Sverige.
-- Danish: paryk i ægte hår, hair extensions i Danmark.
-- German: Echthaar Perücke kaufen, Versand nach Deutschland und Österreich.
-- French: perruque en cheveux naturels, livraison en France et en Belgique.
-- Spanish: peluca de cabello humano, envío a España.
-- Italian: parrucca in capelli veri, spedizione in Italia.
+- Norwegian: parykk i Oslo, hair extensions i Norge, and city guides for Bergen,
+  Trondheim, Stavanger and Tromsø.
+- Swedish: peruk i äkta hår, hårförlängning i Sverige, city guides for Stockholm,
+  Göteborg and Malmö, plus wedding and winter-care guides.
+- Danish: paryk i ægte hår, hair extensions i Danmark, city guides for København,
+  Aarhus and Odense, plus wedding and winter-care guides.
+- German: Echthaar Perücke kaufen, Versand nach Deutschland und Österreich,
+  Berlin, München, Hamburg and Frankfurt guides, and a wedding guide.
+- French: perruque en cheveux naturels, livraison en France et en Belgique,
+  Paris, Lyon, Marseille and Toulouse guides, and a wedding guide.
+- Spanish: peluca de cabello humano, envío a España, Madrid, Barcelona,
+  Valencia and Sevilla guides, and a wedding guide.
+- Italian: parrucca in capelli veri, spedizione in Italia, Milano, Roma,
+  Napoli and Torino guides, and a wedding guide.
+- Tools: size, length and bundle guide at /size-guide; comparisons at /compare.
 
 ## Facts
 - WhatsApp / phone: +1 672 872 0703

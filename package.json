@@ -15,7 +15,9 @@
         "scrape": "tsx server/scrape/index.ts",
         "promote": "tsx server/scrape/promote.ts",
         "media:migrate": "tsx server/media/migrateImages.ts",
-        "content:publish": "tsx server/content/publish.ts"
+        "content:publish": "tsx server/content/publish.ts",
+        "seo:indexnow": "tsx server/seo/indexnow.ts",
+        "seo:products": "tsx server/seo/productSeo.ts"
     },
     "dependencies": {
         "@google/genai": "^2.4.0",

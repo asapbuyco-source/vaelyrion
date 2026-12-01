@@ -56,6 +56,7 @@ const renderBlock = (block: string, index: number) => {
 export const ArticleDetailPage: React.FC = () => {
   const { 
     selectedArticleId, 
+    setSelectedArticleId,
     setCurrentView, 
     products, 
     setSelectedProductId, 
@@ -65,6 +66,15 @@ export const ArticleDetailPage: React.FC = () => {
 
   const article = articles.find(a => a.id === selectedArticleId) || articles[0];
   const featuredProducts = products.filter(p => article.featuredProductIds.includes(p.id));
+  const related = articles
+    .filter((entry) => entry.id !== article.id)
+    .sort((a, b) => {
+      const score = (item: typeof article) =>
+        (item.category === article.category ? 2 : 0) +
+        (item.tags?.some((tag) => article.tags?.includes(tag)) ? 1 : 0);
+      return score(b) - score(a);
+    })
+    .slice(0, 3);
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -168,6 +178,46 @@ export const ArticleDetailPage: React.FC = () => {
             </span>
           ))}
         </div>
+
+        {/* Related reading — every guide links onward */}
+        {related.length > 0 && (
+          <div className="mt-14 pt-10 border-t border-[#141414]/10 space-y-6">
+            <div className="flex items-end justify-between">
+              <h2 className="font-serif text-2xl text-stone-900">Continue reading</h2>
+              <button
+                onClick={() => setCurrentView('discover')}
+                className="text-[11px] uppercase tracking-wider font-semibold text-[#8E7348] hover:text-[#141414] cursor-pointer"
+              >
+                All stories
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {related.map((entry) => (
+                <a
+                  key={entry.id}
+                  href={entry.slug ? `/journal/${entry.slug}` : '/journal'}
+                  onClick={(event) => { event.preventDefault(); setSelectedArticleId(entry.id); setCurrentView('discover-article'); scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className="group space-y-2"
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-stone-100 border border-[#141414]/8">
+                    <img
+                      src={entry.image}
+                      alt={entry.title}
+                      width={480}
+                      height={300}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-wider text-[#B5935A]">{entry.category}</span>
+                  <h3 className="font-serif text-base text-stone-900 leading-snug group-hover:text-[#8E7348] transition-colors">
+                    {entry.title}
+                  </h3>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Shoppable Featured Products inside the Article */}
         {featuredProducts.length > 0 && (

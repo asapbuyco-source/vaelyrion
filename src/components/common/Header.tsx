@@ -4,14 +4,13 @@ import {
   X, Menu, ChevronDown, Globe, Phone
 } from 'lucide-react';
 import { useStore, Currency, ViewType } from '../../context/StoreContext';
-import { track } from '../../lib/analytics';
 
 export const Header: React.FC = () => {
   const { 
     currentView, setCurrentView, cartCount, wishlist,
     setIsCartDrawerOpen, currency, setCurrency,
     filters, setFilters, siteSettings,
-    setCollection, activeCollectionSlug
+    setCollection, setSearchQuery, activeCollectionSlug
   } = useStore();
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -28,8 +27,7 @@ export const Header: React.FC = () => {
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (filters.searchQuery.trim()) {
-      track('search', { value: filters.searchQuery.trim().slice(0, 80) });
-      setCurrentView('shop');
+      setSearchQuery(filters.searchQuery);
       setIsSearchOpen(false);
     }
   };
@@ -231,7 +229,7 @@ export const Header: React.FC = () => {
               {['HD Lace Wig', 'Deep Wave', 'Raw Cambodian', '613 Blonde', 'Silk Bonnet'].map((term) => (
                 <button
                   key={term}
-                  onClick={() => { setFilters(p => ({ ...p, searchQuery: term })); setCurrentView('shop'); setIsSearchOpen(false); }}
+                  onClick={() => { setSearchQuery(term); setIsSearchOpen(false); }}
                   className="glass border border-[#141414]/8 px-3 py-1 rounded-full text-[11px] text-stone-600 hover:text-[#B5935A] hover:border-[#B5935A]/30 transition-all"
                 >
                   {term}

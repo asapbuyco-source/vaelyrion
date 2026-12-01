@@ -168,6 +168,24 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <a
+                  href="/size-guide"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('size-guide'); }}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Size & Fit Guide
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/compare"
+                  onClick={(event) => { event.preventDefault(); setCurrentView('compare'); }}
+                  className="hover:text-white transition-colors cursor-pointer"
+                >
+                  Compare Hair & Lace
+                </a>
+              </li>
+              <li>
+                <a
                   href="/shop"
                   onClick={(event) => { event.preventDefault(); setCurrentView('shop'); }}
                   className="hover:text-white transition-colors cursor-pointer"
