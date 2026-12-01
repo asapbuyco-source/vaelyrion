@@ -21,6 +21,8 @@ import { api } from '../lib/api';
 import { lengthSurchargeEuros } from '../lib/pricing';
 import { track } from '../lib/analytics';
 import { collectionBySlug } from '../data/collections';
+import { journalCategoryBySlug } from '../data/journalCategories';
+import { comparisonBySlug } from '../data/comparisons';
 
 export type Currency = 'EUR' | 'USD' | 'NOK' | 'GBP';
 
@@ -222,6 +224,8 @@ export type ViewType =
   | 'contact'
   | 'size-guide'
   | 'compare'
+  | 'comparison'
+  | 'journal-category'
   | 'admin';
 
 interface Toast {
@@ -274,6 +278,12 @@ interface StoreContextType {
   activeCollectionSlug: string | null;
   setCollection: (slug: string | null) => void;
   setSearchQuery: (query: string) => void;
+
+  // Journal categories & comparisons
+  activeJournalCategorySlug: string | null;
+  setJournalCategory: (slug: string) => void;
+  selectedComparisonSlug: string | null;
+  setComparison: (slug: string | null) => void;
 
   // Cart
   cart: CartItem[];
@@ -382,16 +392,29 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string | null>(initialCollection?.slug || null);
 
+  const initialSegments = window.location.pathname.split('/').filter(Boolean);
+  const initialJournalCategory = initialSegments[0] === 'journal' && initialSegments[1] === 'category' && initialSegments[2]
+    ? journalCategoryBySlug(decodeURIComponent(initialSegments[2]))
+    : null;
+  const initialComparison = initialSegments[0] === 'compare' && initialSegments[1]
+    ? comparisonBySlug(decodeURIComponent(initialSegments[1]))
+    : null;
+
+  const [activeJournalCategorySlug, setActiveJournalCategorySlug] = useState<string | null>(initialJournalCategory?.slug || null);
+  const [selectedComparisonSlug, setSelectedComparisonSlug] = useState<string | null>(initialComparison?.slug || null);
+
   const [currentView, setCurrentViewState] = useState<ViewType>(() => {
-    const [root, slug] = window.location.pathname.split('/').filter(Boolean);
+    const [root, slug, third] = window.location.pathname.split('/').filter(Boolean);
     if (root === 'products') {
       if (slug) { pendingProductSlugRef.current = decodeURIComponent(slug); return 'product'; }
       return 'shop';
     }
     if (root === 'journal') {
+      if (slug === 'category' && third) return 'journal-category';
       if (slug) { pendingArticleSlugRef.current = decodeURIComponent(slug); return 'discover-article'; }
       return 'discover';
     }
+    if (root === 'compare' && slug) return 'comparison';
     if (root === 'collections') {
       return 'shop';
     }
@@ -512,6 +535,8 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       case 'returns-policy': return '/returns-policy';
       case 'size-guide': return '/size-guide';
       case 'compare': return '/compare';
+      case 'comparison': return selectedComparisonSlug ? `/compare/${selectedComparisonSlug}` : '/compare';
+      case 'journal-category': return activeJournalCategorySlug ? `/journal/category/${activeJournalCategorySlug}` : '/journal';
       case 'admin': return '/admin';
     }
   };
@@ -570,13 +595,25 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   useEffect(() => {
     const parsePath = (pathname: string) => {
-      const [root, slug] = pathname.split('/').filter(Boolean);
+      const [root, slug, third] = pathname.split('/').filter(Boolean);
       if (root === 'products') {
         if (slug) { pendingProductSlugRef.current = decodeURIComponent(slug); setCurrentViewState('product'); }
         else setCurrentViewState('shop');
+      } else if (root === 'journal' && slug === 'category' && third) {
+        const config = journalCategoryBySlug(decodeURIComponent(third));
+        setActiveJournalCategorySlug(config?.slug || null);
+        setCurrentViewState(config ? 'journal-category' : 'discover');
       } else if (root === 'journal') {
         if (slug) { pendingArticleSlugRef.current = decodeURIComponent(slug); setCurrentViewState('discover-article'); }
         else setCurrentViewState('discover');
+      } else if (root === 'compare') {
+        if (slug) {
+          const config = comparisonBySlug(decodeURIComponent(slug));
+          setSelectedComparisonSlug(config?.slug || null);
+          setCurrentViewState(config ? 'comparison' : 'compare');
+        } else {
+          setCurrentViewState('compare');
+        }
       } else if (root === 'collections') {
         const config = collectionBySlug(decodeURIComponent(slug || ''));
         setActiveCollectionSlug(config?.slug || null);
@@ -778,7 +815,23 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     track('page_view', { path });
   }, []);
 
-  // URL-addressable search (supports WebSite SearchAction and shareable links).
+  const setJournalCategory = useCallback((slug: string) => {
+    const config = journalCategoryBySlug(slug);
+    setActiveJournalCategorySlug(config?.slug || null);
+    setCurrentViewState('journal-category');
+    const path = config ? `/journal/category/${config.slug}` : '/journal';
+    window.history.pushState({}, '', path);
+    track('page_view', { path });
+  }, []);
+
+  const setComparison = useCallback((slug: string | null) => {
+    const config = comparisonBySlug(slug);
+    setSelectedComparisonSlug(config?.slug || null);
+    setCurrentViewState(config ? 'comparison' : 'compare');
+    const path = config ? `/compare/${config.slug}` : '/compare';
+    window.history.pushState({}, '', path);
+    track('page_view', { path });
+  }, []);
   const setSearchQuery = useCallback((query: string) => {
     const search = query.trim();
     setActiveCollectionSlug(null);
@@ -1028,6 +1081,10 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       activeCollectionSlug,
       setCollection,
       setSearchQuery,
+      activeJournalCategorySlug,
+      setJournalCategory,
+      selectedComparisonSlug,
+      setComparison,
       cart,
       addToCart,
       removeFromCart,

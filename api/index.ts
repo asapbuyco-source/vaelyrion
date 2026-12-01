@@ -153,7 +153,19 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
       freq: 'weekly',
     }));
 
-    const urls = [...staticPages, ...collectionPages, ...productUrls, ...articleUrls];
+    const journalCategoryPages: Array<{ loc: string; priority: string; freq: string; lastmod?: string; image?: string; imageTitle?: string; imageCaption?: string }> = JOURNAL_CATEGORIES.map((category) => ({
+      loc: `${origin}/journal/category/${category.slug}`,
+      priority: '0.6',
+      freq: 'weekly',
+    }));
+
+    const comparisonPages: Array<{ loc: string; priority: string; freq: string; lastmod?: string; image?: string; imageTitle?: string; imageCaption?: string }> = COMPARISONS.map((comparison) => ({
+      loc: `${origin}/compare/${comparison.slug}`,
+      priority: '0.6',
+      freq: 'monthly',
+    }));
+
+    const urls = [...staticPages, ...collectionPages, ...journalCategoryPages, ...comparisonPages, ...productUrls, ...articleUrls];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(u => `  <url>
@@ -270,6 +282,9 @@ const escapeHtml = (value: any): string =>
 // (see server/lib/locale.ts). Used for <html lang> and hreflang.
 import { languageFromSlug } from '../server/lib/locale.js';
 import { COLLECTIONS, collectionBySlug } from '../src/data/collections.js';
+import { JOURNAL_CATEGORIES, journalCategoryBySlug } from '../src/data/journalCategories.js';
+import { COMPARISONS, comparisonBySlug } from '../src/data/comparisons.js';
+import { ARTICLE_FAQS } from '../server/lib/articleFaqs.js';
 
 const LANGUAGE_SUFFIXES = ['norwegian', 'swedish', 'danish', 'italian', 'spanish', 'german', 'french'];
 const baseSlugFor = (slug: string): string =>
@@ -327,6 +342,7 @@ interface MetaInput {
   jsonLd?: object;
   lang?: string;
   alternates?: Array<{ hreflang: string; href: string }>;
+  bodyHtml?: string;
 }
 
 const injectMeta = (html: string, meta: MetaInput) => {
@@ -364,6 +380,10 @@ const injectMeta = (html: string, meta: MetaInput) => {
 
   // Remove the shell's static homepage hreflang links; this page gets its own set.
   output = output.replace(/[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*" \/>\r?\n?/g, '');
+
+  if (meta.bodyHtml) {
+    output = output.replace('</body>', `${meta.bodyHtml}\n</body>`);
+  }
 
   return output.replace(
     '</head>',
@@ -490,6 +510,62 @@ app.get('/products/:slug', async (req: Request, res: Response) => {
   }
 });
 
+// SEO: indexable journal category hubs (/journal/category/:slug)
+app.get('/journal/category/:slug', async (req: Request, res: Response) => {
+  const config = journalCategoryBySlug(String(req.params.slug));
+  if (!config) return res.redirect(301, '/journal');
+
+  const canonical = `${SITE_ORIGIN}/journal/category/${config.slug}`;
+  let items: any[] = [];
+  try {
+    const { data } = await supabase
+      .from('journal_articles')
+      .select('slug, title, excerpt')
+      .eq('status', 'published')
+      .eq('category', config.category)
+      .order('published_at', { ascending: false })
+      .limit(40);
+    items = data || [];
+  } catch (error: any) {
+    console.error('Journal category query failed:', error?.message || error);
+  }
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'CollectionPage', name: config.title, description: config.description, url: canonical },
+      ...(items.length > 0 ? [{
+        '@type': 'ItemList',
+        itemListElement: items.map((item: any, index: number) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${SITE_ORIGIN}/journal/${encodeURIComponent(item.slug)}`,
+          name: item.title,
+        })),
+      }] : []),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE_ORIGIN}/journal` },
+          { '@type': 'ListItem', position: 3, name: config.label, item: canonical },
+        ],
+      },
+    ],
+  };
+
+  const bodyHtml = `<noscript><h1>${escapeHtml(config.title)}</h1><p>${escapeHtml(config.description)}</p><ul>${items.map((item: any) => `<li><a href="${SITE_ORIGIN}/journal/${encodeURIComponent(item.slug)}">${escapeHtml(item.title)}</a></li>`).join('')}</ul></noscript>`;
+
+  await serveSpa(res, {
+    title: config.title,
+    description: config.description,
+    canonical,
+    lang: 'en',
+    jsonLd,
+    bodyHtml,
+  });
+});
+
 // SEO: server-rendered meta for journal articles
 app.get('/journal/:slug', async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
@@ -513,25 +589,64 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
     const lang = data.language || languageFromSlug(data.slug);
     const canonical = `${origin}/journal/${encodeURIComponent(data.slug)}`;
     const alternates = await buildArticleAlternates(origin, data.slug, lang, canonical);
+    const image = data.cover_image_url || '/brand/tanelia-favicon.png';
+
+    const blogPosting = {
+      '@type': 'BlogPosting',
+      headline: data.title,
+      description: data.excerpt || description,
+      image,
+      author: { '@type': 'Organization', name: data.author || 'Tanelia Editorial' },
+      publisher: { '@type': 'Organization', name: 'Tanelia', url: origin },
+      datePublished: data.published_at || undefined,
+      inLanguage: lang,
+      mainEntityOfPage: canonical,
+    };
+    const faqs = ARTICLE_FAQS[data.slug];
+    const jsonLd = faqs
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            blogPosting,
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.q,
+                acceptedAnswer: { '@type': 'Answer', text: faq.a },
+              })),
+            },
+          ],
+        }
+      : { '@context': 'https://schema.org', ...blogPosting };
+
+    // Crawlable related links so every guide has server-side inbound links.
+    let bodyHtml = '';
+    if (data.category) {
+      try {
+        const { data: related } = await supabase
+          .from('journal_articles')
+          .select('slug, title')
+          .eq('status', 'published')
+          .eq('category', data.category)
+          .neq('slug', data.slug)
+          .order('published_at', { ascending: false })
+          .limit(4);
+        if (related && related.length > 0) {
+          bodyHtml = `<noscript><nav aria-label="Related reading"><ul>${related.map((entry: any) => `<li><a href="${origin}/journal/${encodeURIComponent(entry.slug)}">${escapeHtml(entry.title)}</a></li>`).join('')}</ul></nav></noscript>`;
+        }
+      } catch { /* related links are optional */ }
+    }
+
     await serveSpa(res, {
       title,
       description,
       canonical,
-      image: data.cover_image_url || '/brand/tanelia-favicon.png',
+      image,
       lang,
       alternates,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: data.title,
-        description: data.excerpt || description,
-        image: data.cover_image_url || '/brand/tanelia-favicon.png',
-        author: { '@type': 'Organization', name: data.author || 'Tanelia Editorial' },
-        publisher: { '@type': 'Organization', name: 'Tanelia', url: origin },
-        datePublished: data.published_at || undefined,
-        inLanguage: lang,
-        mainEntityOfPage: canonical,
-      },
+      jsonLd,
+      bodyHtml,
     });
   } catch (error: any) {
     return serveSpa(res, {
@@ -540,6 +655,48 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
       canonical: `${origin}/journal/${encodeURIComponent(slug)}`,
     });
   }
+});
+
+// SEO: standalone comparison pages (/compare/:slug)
+app.get('/compare/:slug', async (req: Request, res: Response) => {
+  const config = comparisonBySlug(String(req.params.slug));
+  if (!config) return res.redirect(301, '/compare');
+
+  const canonical = `${SITE_ORIGIN}/compare/${config.slug}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', name: config.seoTitle, description: config.description, url: canonical },
+      {
+        '@type': 'FAQPage',
+        mainEntity: config.faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.q,
+          acceptedAnswer: { '@type': 'Answer', text: faq.a },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE_ORIGIN}/compare` },
+          { '@type': 'ListItem', position: 3, name: config.title, item: canonical },
+        ],
+      },
+    ],
+  };
+
+  const rows = config.rows.map((row) => `<tr><th>${escapeHtml(row.feature)}</th><td>${escapeHtml(row.a)}</td><td>${escapeHtml(row.b)}</td></tr>`).join('');
+  const bodyHtml = `<noscript><h1>${escapeHtml(config.h1)}</h1><p>${escapeHtml(config.intro)}</p><table><thead><tr><th>Feature</th><th>${escapeHtml(config.aLabel)}</th><th>${escapeHtml(config.bLabel)}</th></tr></thead><tbody>${rows}</tbody></table><p>${escapeHtml(config.verdict)}</p></noscript>`;
+
+  await serveSpa(res, {
+    title: config.seoTitle,
+    description: config.description,
+    canonical,
+    lang: 'en',
+    jsonLd,
+    bodyHtml,
+  });
 });
 
 // SEO: indexable collection landing pages (/collections/:slug)

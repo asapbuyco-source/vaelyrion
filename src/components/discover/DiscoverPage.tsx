@@ -3,6 +3,7 @@ import { ArrowRight, Clock, Sparkles, BookOpen, User } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { DiscoverArticle } from '../../types';
 import { SmartImage } from '../common/SmartImage';
+import { JOURNAL_CATEGORIES } from '../../data/journalCategories';
 
 export const DiscoverPage: React.FC = () => {
   const { 
@@ -10,7 +11,8 @@ export const DiscoverPage: React.FC = () => {
     setCurrentView,
     setSelectedProductId,
     products,
-    articles
+    articles,
+    setJournalCategory
   } = useStore();
 
   const handleArticleClick = (articleId: string) => {
@@ -39,12 +41,28 @@ export const DiscoverPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className="flex flex-wrap items-center justify-center gap-2 pb-4">
+          {JOURNAL_CATEGORIES.map((category) => (
+            <a
+              key={category.slug}
+              href={`/journal/category/${category.slug}`}
+              onClick={(event) => { event.preventDefault(); setJournalCategory(category.slug); }}
+              className="px-4 py-2 text-[11px] uppercase tracking-wider font-semibold rounded-full border border-[#141414]/10 bg-white text-stone-600 hover:border-[#B5935A] hover:text-[#8E7348] transition-colors"
+            >
+              {category.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 space-y-16">
         
         {/* Large Featured Editorial Story */}
         {featuredArticle && (
-          <div 
-            onClick={() => handleArticleClick(featuredArticle.id)}
+          <a
+            href={featuredArticle.slug ? `/journal/${featuredArticle.slug}` : '/journal'}
+            onClick={(event) => { event.preventDefault(); handleArticleClick(featuredArticle.id); }}
             className="group grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white border border-[#141414]/10 rounded-sm overflow-hidden shadow-xs hover:border-[#B5935A] transition-all cursor-pointer"
           >
             <div className="lg:col-span-7 aspect-16/10 lg:aspect-auto overflow-hidden bg-stone-100">
@@ -95,20 +113,21 @@ export const DiscoverPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </a>
         )}
 
         {/* Secondary Editorial Stories */}
         <div className="space-y-6">
           <div className="border-b border-[#141414]/10 pb-4">
-            <h3 className="font-serif text-2xl text-stone-900 font-medium">Masterclasses & Atelier Notes</h3>
+            <h2 className="font-serif text-2xl text-stone-900 font-medium">Masterclasses & Atelier Notes</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {secondaryArticles.map((article) => (
-              <div
+              <a
                 key={article.id}
-                onClick={() => handleArticleClick(article.id)}
+                href={article.slug ? `/journal/${article.slug}` : '/journal'}
+                onClick={(event) => { event.preventDefault(); handleArticleClick(article.id); }}
                 className="group bg-white border border-[#141414]/10 hover:border-[#B5935A] rounded-sm overflow-hidden transition-all shadow-xs cursor-pointer flex flex-col justify-between"
               >
                 <div className="aspect-16/9 overflow-hidden bg-stone-100">
@@ -131,9 +150,9 @@ export const DiscoverPage: React.FC = () => {
                       <span className="text-stone-400 text-[11px] font-light">{article.readTime}</span>
                     </div>
 
-                    <h4 className="font-serif text-xl text-stone-900 font-medium group-hover:text-[#8E7348] transition-colors leading-snug">
+                    <h3 className="font-serif text-xl text-stone-900 font-medium group-hover:text-[#8E7348] transition-colors leading-snug">
                       {article.title}
-                    </h4>
+                    </h3>
 
                     <p className="text-xs text-stone-600 font-light leading-relaxed line-clamp-2">
                       {article.subtitle}
@@ -147,7 +166,7 @@ export const DiscoverPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </div>
@@ -158,20 +177,21 @@ export const DiscoverPage: React.FC = () => {
             <span className="text-xs uppercase tracking-widest text-[#B5935A] font-semibold">
               The Tanelia Journal
             </span>
-            <h3 className="font-serif text-2xl sm:text-3xl text-white font-medium">
+            <h2 className="font-serif text-2xl sm:text-3xl text-white font-medium">
               Considered guidance, from our house to yours.
-            </h3>
+            </h2>
             <p className="text-xs text-stone-300 font-light leading-relaxed">
               Read our editorial guides on hair care, lace craftsmanship, styling, and the quiet art of choosing well.
             </p>
           </div>
 
-          <button
-            onClick={() => setCurrentView('about')}
+          <a
+            href="/about"
+            onClick={(event) => { event.preventDefault(); setCurrentView('about'); }}
             className="bg-[#B5935A] hover:bg-[#C5A880] text-black text-xs uppercase tracking-widest font-bold py-4 px-8 rounded-2xl transition-all shrink-0 shadow-lg cursor-pointer active:scale-[0.98]"
           >
             About Tanelia
-          </button>
+          </a>
         </div>
 
       </div>

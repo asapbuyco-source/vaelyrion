@@ -15,6 +15,7 @@ import { ShopPage } from './components/shop/ShopPage';
 import { ProductDetailPage } from './components/shop/ProductDetailPage';
 import { DiscoverPage } from './components/discover/DiscoverPage';
 import { ArticleDetailPage } from './components/discover/ArticleDetailPage';
+import { JournalCategoryPage } from './components/discover/JournalCategoryPage';
 import { WishlistPage } from './components/wishlist/WishlistPage';
 import { OrderConfirmationPage } from './components/orders/OrderConfirmationPage';
 import { OrderTrackingPage } from './components/orders/OrderTrackingPage';
@@ -25,6 +26,7 @@ import { FaqPage } from './components/pages/FaqPage';
 import { ContactPage } from './components/pages/ContactPage';
 import { SizeGuidePage } from './components/pages/SizeGuidePage';
 import { ComparePage } from './components/pages/ComparePage';
+import { ComparisonDetailPage } from './components/pages/ComparisonDetailPage';
 
 // Heavy, non-home views are split into their own chunks.
 const CheckoutPage = lazy(() =>
@@ -247,6 +249,7 @@ const AppContent: React.FC = () => {
           {currentView === 'product' && <ProductDetailPage />}
           {currentView === 'discover' && <DiscoverPage />}
           {currentView === 'discover-article' && <ArticleDetailPage />}
+          {currentView === 'journal-category' && <JournalCategoryPage />}
           {currentView === 'wishlist' && <WishlistPage />}
           {currentView === 'checkout' && <CheckoutPage />}
           {currentView === 'order-confirmation' && <OrderConfirmationPage />}
@@ -259,6 +262,7 @@ const AppContent: React.FC = () => {
           {currentView === 'contact' && <ContactPage />}
           {currentView === 'size-guide' && <SizeGuidePage />}
           {currentView === 'compare' && <ComparePage />}
+          {currentView === 'comparison' && <ComparisonDetailPage />}
           {currentView === 'admin' && <AdminPage />}
         </Suspense>
       </main>

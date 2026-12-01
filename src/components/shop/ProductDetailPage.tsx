@@ -26,6 +26,7 @@ import { Breadcrumbs } from '../common/Breadcrumbs';
 import { CATEGORY_TO_COLLECTION, collectionBySlug } from '../../data/collections';
 import { lengthSurchargeEuros } from '../../lib/pricing';
 import { track } from '../../lib/analytics';
+import { GUIDES_BY_CATEGORY, GUIDES_BY_TEXTURE } from '../../data/guideMaps';
 
 const PRODUCT_FAQS = [
   {
@@ -169,13 +170,15 @@ export const ProductDetailPage: React.FC = () => {
     .filter(p => p.id !== product.id && (p.category === product.category || p.isTrending))
     .slice(0, 3);
 
-  // Related reading — match by texture/category, fall back to the latest guides.
-  const matchedGuides = articles.filter((entry) => {
-    const haystack = `${entry.title} ${entry.category} ${entry.tags?.join(' ') || ''}`.toLowerCase();
-    return product.textures.some((texture) => haystack.includes(texture.toLowerCase()))
-      || haystack.includes(product.category);
-  });
-  const relatedGuides = (matchedGuides.length > 0 ? matchedGuides : articles).slice(0, 3);
+  // Curated guide maps by category/texture, with a latest-guides fallback.
+  const guideSlugs = [
+    ...(GUIDES_BY_CATEGORY[product.category] || []),
+    ...product.textures.flatMap((texture) => GUIDES_BY_TEXTURE[texture] || []),
+  ];
+  const mappedGuides = [...new Set(guideSlugs)]
+    .map((slug) => articles.find((entry) => entry.slug === slug))
+    .filter(Boolean) as typeof articles;
+  const relatedGuides = (mappedGuides.length > 0 ? mappedGuides : articles).slice(0, 3);
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen pb-24">

@@ -8,3 +8,4 @@ coverage/
 !.env.example
 .vercel
 server/media/reports/
+server/seo/reports/

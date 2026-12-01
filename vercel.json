@@ -47,6 +47,10 @@
       "destination": "/api/index.ts"
     },
     {
+      "source": "/compare/:path*",
+      "destination": "/api/index.ts"
+    },
+    {
       "source": "/compare",
       "destination": "/api/index.ts"
     },
