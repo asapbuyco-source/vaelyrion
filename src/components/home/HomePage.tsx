@@ -58,13 +58,13 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="relative aspect-[4/5] overflow-hidden bg-[#EDE8E1] order-2 lg:order-1 shadow-xl ring-1 ring-[#141414]/8">
             <SmartImage
-              src="/brand/washing_raw_hair.jpg"
-              alt="Tanelia luxury hair care ritual"
+              src="/editorial/story.webp"
+              alt="Tanelia single-donor hair editorial"
               fallbackKind="editorial"
               className="w-full h-full object-cover"
               loading="lazy"
-              width={800}
-              height={800}
+              width={1000}
+              height={1250}
             />
           </div>
           <div className="space-y-6 order-1 lg:order-2 lg:pl-6">
@@ -117,10 +117,10 @@ export const HomePage: React.FC = () => {
       <section className="relative py-24 sm:py-36 overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="/brand/swiss_lace_frontal.jpg"
+            src="/editorial/lace.webp"
             alt="Tanelia Swiss lace frontal detail"
-            width={800}
-            height={800}
+            width={1000}
+            height={1250}
             className="w-full h-full object-cover object-center"
             loading="lazy"
           />

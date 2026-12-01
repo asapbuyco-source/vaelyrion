@@ -29,10 +29,10 @@ export const AboutPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <div className="aspect-4/5 rounded-sm overflow-hidden border border-[#141414]/10 bg-stone-100 shadow-sm">
             <img
-              src="/brand/single_donor_hair.jpg"
+              src="/editorial/origin.webp"
               alt="Raw single-donor temple hair"
-              width={800}
-              height={800}
+              width={1000}
+              height={1250}
               loading="lazy"
               className="w-full h-full object-cover"
             />
@@ -67,10 +67,10 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="aspect-4/5 rounded-sm overflow-hidden border border-[#141414]/10 bg-stone-100 shadow-sm md:order-2 order-1">
             <img
-              src="/brand/swiss_lace_frontal.jpg"
+              src="/editorial/lace.webp"
               alt="Swiss HD Lace Craftsmanship"
-              width={800}
-              height={800}
+              width={1000}
+              height={1250}
               loading="lazy"
               className="w-full h-full object-cover"
             />

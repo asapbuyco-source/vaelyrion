@@ -13,7 +13,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'HD Swiss Lace Wigs',
       subtitle: 'Undetectable melt — 13x6 frontals',
       category: 'wigs' as CategoryType,
-      image: '/brand/swiss_lace_frontal.jpg',
+      image: '/journal-covers/tanelia-opaline-deep-wave.webp',
       tag: 'Most Popular',
       span: 'lg:col-span-2 lg:row-span-2'
     },
@@ -21,7 +21,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'Raw Virgin Bundles',
       subtitle: 'Single-donor temple cuticle aligned',
       category: 'bundles' as CategoryType,
-      image: '/brand/single_donor_hair.jpg',
+      image: '/journal-covers/tanelia-fleur-bone-straight.webp',
       tag: 'Bestseller',
       span: ''
     },
@@ -29,7 +29,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'HD Frontals & Closures',
       subtitle: '0.03mm invisible skin partings',
       category: 'frontals' as CategoryType,
-      image: '/brand/swiss_lace_frontal.jpg',
+      image: '/journal-covers/tanelia-camille-hd-closure.webp',
       tag: 'Micro Knots',
       span: ''
     },
@@ -37,7 +37,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'Clip-In Extensions',
       subtitle: 'Ultra-flat polyurethane band sets',
       category: 'extensions' as CategoryType,
-      image: '/brand/single_donor_hair.jpg',
+      image: '/journal-covers/tanelia-honorine-bone-straight.webp',
       tag: 'Instant Volume',
       span: ''
     },

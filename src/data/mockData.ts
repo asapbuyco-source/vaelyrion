@@ -13,10 +13,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/single_donor_hair.jpg',
-      '/brand/swiss_lace_frontal.jpg',
-      '/brand/washing_raw_hair.jpg',
-      '/brand/single_donor_hair.jpg'
+      '/journal-covers/tanelia-fleur-bone-straight.webp',
+      '/journal-covers/tanelia-opaline-deep-wave.webp',
+      '/journal-covers/tanelia-camille-hd-closure.webp',
+      '/journal-covers/tanelia-zelie-body-wave.webp'
     ],
     isPreOrder: true,
     estimatedDelivery: '10–18 business days (Batch Delivery to Norway & Europe)',
@@ -57,9 +57,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/swiss_lace_frontal.jpg',
-      '/brand/washing_raw_hair.jpg',
-      '/brand/single_donor_hair.jpg'
+      '/journal-covers/tanelia-honorine-bone-straight.webp',
+      '/journal-covers/tanelia-berenice-water-wave-98.webp',
+      '/journal-covers/tanelia-maelle-body-wave-106.webp',
+      '/journal-covers/tanelia-ysabel-body-wave-114.webp'
     ],
     isPreOrder: true,
     estimatedDelivery: '10–18 business days (Batch Delivery to Norway & Europe)',
@@ -98,8 +99,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/swiss_lace_frontal.jpg',
-      '/brand/washing_raw_hair.jpg'
+      '/journal-covers/tanelia-naia-bone-straight-117.webp',
+      '/journal-covers/tanelia-quinta-loose-wave-122.webp',
+      '/journal-covers/tanelia-thais-loose-wave-130.webp',
+      '/journal-covers/tanelia-una-deep-wave-133.webp'
     ],
     isPreOrder: false,
     estimatedDelivery: '2–4 business days (In Stock — Direct Norway 3PL Dispatch)',
@@ -137,9 +140,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/single_donor_hair.jpg',
-      '/brand/swiss_lace_frontal.jpg',
-      '/brand/washing_raw_hair.jpg'
+      '/journal-covers/tanelia-odile-bone-straight-138.webp',
+      '/journal-covers/tanelia-zephyrine-loose-wave-142.webp',
+      '/journal-covers/tanelia-orla-loose-wave-144.webp',
+      '/journal-covers/tanelia-salome-body-wave-146.webp'
     ],
     isPreOrder: true,
     estimatedDelivery: '10–18 business days (Batch Delivery to Norway & Europe)',
@@ -177,8 +181,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/single_donor_hair.jpg',
-      '/brand/swiss_lace_frontal.jpg'
+      '/journal-covers/tanelia-paloma-kinky-curly-157.webp',
+      '/journal-covers/tanelia-wrenne-bone-straight-161.webp',
+      '/journal-covers/tanelia-anouk-bone-straight-165.webp',
+      '/journal-covers/tanelia-valeria-water-wave-172.webp'
     ],
     isPreOrder: false,
     estimatedDelivery: '2–4 business days (In Stock — Direct Norway 3PL Dispatch)',
@@ -216,8 +222,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/washing_raw_hair.jpg',
-      '/brand/single_donor_hair.jpg'
+      '/journal-covers/tanelia-prune-curly-175.webp',
+      '/journal-covers/tanelia-varda-kinky-curly-179.webp',
+      '/journal-covers/tanelia-nieve-curly-183.webp',
+      '/journal-covers/tanelia-queralt-curly-185.webp'
     ],
     isPreOrder: false,
     estimatedDelivery: '2–4 business days (In Stock — Direct Norway 3PL Dispatch)',
@@ -254,8 +262,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/swiss_lace_frontal.jpg',
-      '/brand/washing_raw_hair.jpg'
+      '/journal-covers/tanelia-tatiana-deep-wave-189.webp',
+      '/journal-covers/tanelia-lumiere-body-wave.webp',
+      '/journal-covers/tanelia-simone-bone-straight.webp',
+      '/journal-covers/tanelia-josette-bone-straight.webp'
     ],
     isPreOrder: false,
     estimatedDelivery: '2–4 business days (In Stock — Direct Norway 3PL Dispatch)',
@@ -292,8 +302,10 @@ export const MOCK_PRODUCTS: Product[] = [
     rating: 0,
     reviewCount: 0,
     images: [
-      '/brand/single_donor_hair.jpg',
-      '/brand/swiss_lace_frontal.jpg'
+      '/journal-covers/tanelia-marlene-loose-wave.webp',
+      '/journal-covers/tanelia-rosalie-deep-wave-56.webp',
+      '/journal-covers/tanelia-fleur-bone-straight.webp',
+      '/journal-covers/tanelia-opaline-deep-wave.webp'
     ],
     isPreOrder: true,
     estimatedDelivery: '10–18 business days (Batch Delivery to Norway & Europe)',
@@ -328,7 +340,7 @@ export const MOCK_ARTICLES: DiscoverArticle[] = [
     subtitle: 'A closer look at fine single knots, aligned cuticle, and a natural-looking hairline.',
     category: 'Editorial',
     readTime: '4 min read',
-    image: '/brand/washing_raw_hair.jpg',
+    image: '/journal-covers/tanelia-camille-hd-closure.webp',
     author: 'Elena Lindqvist, Head of Hair Craftsmanship',
     date: 'August 14, 2026',
     featuredProductIds: ['prod-01', 'prod-03'],
@@ -346,7 +358,7 @@ export const MOCK_ARTICLES: DiscoverArticle[] = [
     subtitle: 'A transparent look into our sustainable pre-order logistics from artisan ateliers to Oslo fulfillment.',
     category: 'Trend Report',
     readTime: '3 min read',
-    image: '/brand/single_donor_hair.jpg',
+    image: '/journal-covers/tanelia-zelie-body-wave.webp',
     author: 'Henrik Vang, Operations & Logistics',
     date: 'August 11, 2026',
     featuredProductIds: ['prod-02', 'prod-04'],
@@ -364,7 +376,7 @@ export const MOCK_ARTICLES: DiscoverArticle[] = [
     subtitle: 'From thermal protection to purple toning bath recipes for salon-level radiance.',
     category: 'Styling Masterclass',
     readTime: '5 min read',
-    image: '/brand/swiss_lace_frontal.jpg',
+    image: '/journal-covers/tanelia-honorine-bone-straight.webp',
     author: 'Astrid S., Celebrity Stylist',
     date: 'August 06, 2026',
     featuredProductIds: ['prod-08', 'prod-07'],

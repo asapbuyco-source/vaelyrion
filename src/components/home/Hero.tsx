@@ -106,12 +106,12 @@ export const Hero: React.FC = () => {
             {/* Main hero image */}
             <div className="animate-settle relative overflow-hidden shadow-2xl ring-1 ring-[#9B7A4A]/45 ring-offset-8 ring-offset-[#F7F5F0]" style={{ aspectRatio: '4/5' }}>
               <SmartImage
-                src="/brand/single_donor_hair.jpg"
-                alt="Tanelia luxury hair piece from the collection"
+                src="/editorial/hero.webp"
+                alt="Tanelia single-donor hair editorial"
                 fallbackKind="editorial"
                 className="w-full h-full object-cover object-center"
-                width={800}
-                height={800}
+                width={1000}
+                height={1250}
                 loading="eager"
                 fetchPriority="high"
               />
