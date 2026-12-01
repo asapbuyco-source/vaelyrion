@@ -13,7 +13,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'HD Swiss Lace Wigs',
       subtitle: 'Undetectable melt — 13x6 frontals',
       category: 'wigs' as CategoryType,
-      image: 'https://cdn.shopify.com/s/files/1/2465/8681/files/2085704652057288704Xp9vRzsMdgUsmQaX_3483a27a-35e4-469a-a27c-a8669c3694ec.jpg?width=1200',
+      image: '/brand/swiss_lace_frontal.jpg',
       tag: 'Most Popular',
       span: 'lg:col-span-2 lg:row-span-2'
     },
@@ -21,7 +21,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'Raw Virgin Bundles',
       subtitle: 'Single-donor temple cuticle aligned',
       category: 'bundles' as CategoryType,
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=82',
+      image: '/brand/single_donor_hair.jpg',
       tag: 'Bestseller',
       span: ''
     },
@@ -29,7 +29,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'HD Frontals & Closures',
       subtitle: '0.03mm invisible skin partings',
       category: 'frontals' as CategoryType,
-      image: 'https://cdn.shopify.com/s/files/1/2465/8681/files/2085705268292820992dfqmuuvWSGHYdU39_230f3642-ec06-4fba-a81c-30bcca57938c.jpg?width=1000',
+      image: '/brand/swiss_lace_frontal.jpg',
       tag: 'Micro Knots',
       span: ''
     },
@@ -37,7 +37,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'Clip-In Extensions',
       subtitle: 'Ultra-flat polyurethane band sets',
       category: 'extensions' as CategoryType,
-      image: 'https://cdn.shopify.com/s/files/1/2465/8681/files/2085320104320507904WHhs8TJ151sL318C_e6a2c697-f41a-416a-9427-c6c0dd66181e.png?width=1000',
+      image: '/brand/single_donor_hair.jpg',
       tag: 'Instant Volume',
       span: ''
     },

@@ -58,12 +58,12 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           <div className="relative aspect-[4/5] overflow-hidden bg-[#EDE8E1] order-2 lg:order-1 shadow-xl ring-1 ring-[#141414]/8">
             <SmartImage
-              src="https://cdn.shopify.com/s/files/1/2465/8681/files/2085704652057288705sGng7OjgwW8eKtnh.jpg?width=1600"
-              alt="Tanelia luxury hair campaign"
+              src="/brand/washing_raw_hair.jpg"
+              alt="Tanelia luxury hair care ritual"
               fallbackKind="editorial"
               className="w-full h-full object-cover"
               loading="lazy"
-              width={640}
+              width={800}
               height={800}
             />
           </div>
@@ -117,10 +117,10 @@ export const HomePage: React.FC = () => {
       <section className="relative py-24 sm:py-36 overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://cdn.shopify.com/s/files/1/2465/8681/files/2085320187267063808XAthZtraG4AWmex5_59fc5448-331b-4270-8cd2-8dfbc8c32be3.png?width=2000"
-            alt="Tanelia editorial campaign"
-            width={1600}
-            height={900}
+            src="/brand/swiss_lace_frontal.jpg"
+            alt="Tanelia Swiss lace frontal detail"
+            width={800}
+            height={800}
             className="w-full h-full object-cover object-center"
             loading="lazy"
           />

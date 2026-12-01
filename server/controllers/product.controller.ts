@@ -2,9 +2,9 @@ import { Request, Response } from 'express';
 import { supabase } from '../config/supabase.js';
 
 const DEFAULT_PRODUCT_IMAGES = {
-  wigs: 'https://cdn.shopify.com/s/files/1/2465/8681/files/2085320188886065153v1aY413AR8x3UMJ1_9579f0ac-9a49-4d31-a5d7-1c0927f72b21.png?width=1200',
-  bundles: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=82',
-  accessories: 'https://cdn.shopify.com/s/files/1/2465/8681/files/2x_1_55d74548-0357-4f47-8390-65501ff65e04.png?width=1200'
+  wigs: '/brand/swiss_lace_frontal.jpg',
+  bundles: '/brand/single_donor_hair.jpg',
+  accessories: '/brand/tanelia-care-kit.svg'
 };
 
 const formatProduct = (p: any) => {

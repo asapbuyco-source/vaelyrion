@@ -29,8 +29,11 @@ export const AboutPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <div className="aspect-4/5 rounded-sm overflow-hidden border border-[#141414]/10 bg-stone-100 shadow-sm">
             <img
-              src="https://cdn.shopify.com/s/files/1/2465/8681/files/2085704652057288704Xp9vRzsMdgUsmQaX_3483a27a-35e4-469a-a27c-a8669c3694ec.jpg?width=1000"
+              src="/brand/single_donor_hair.jpg"
               alt="Raw single-donor temple hair"
+              width={800}
+              height={800}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </div>
@@ -64,8 +67,11 @@ export const AboutPage: React.FC = () => {
           </div>
           <div className="aspect-4/5 rounded-sm overflow-hidden border border-[#141414]/10 bg-stone-100 shadow-sm md:order-2 order-1">
             <img
-              src="https://cdn.shopify.com/s/files/1/2465/8681/files/2085320187267063808XAthZtraG4AWmex5_59fc5448-331b-4270-8cd2-8dfbc8c32be3.png?width=1000"
+              src="/brand/swiss_lace_frontal.jpg"
               alt="Swiss HD Lace Craftsmanship"
+              width={800}
+              height={800}
+              loading="lazy"
               className="w-full h-full object-cover"
             />
           </div>
