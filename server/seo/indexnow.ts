@@ -23,7 +23,8 @@ const submit = async (urls: string[]): Promise<boolean> => {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ host: new URL(SITE).host, key: KEY, keyLocation: KEY_LOCATION, urlList: urls }),
   });
-  console.log(`[indexnow] ${urls.length} URL(s) -> HTTP ${response.status}`);
+  const body = await response.text().catch(() => '');
+  console.log(`[indexnow] ${urls.length} URL(s) -> HTTP ${response.status}${body ? ` — ${body.slice(0, 300)}` : ''}`);
   return response.ok;
 };
 
