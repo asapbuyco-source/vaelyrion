@@ -55,6 +55,10 @@
       "destination": "/api/index.ts"
     },
     {
+      "source": "/:locale/products/:path*",
+      "destination": "/api/index.ts"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index.ts"
     },

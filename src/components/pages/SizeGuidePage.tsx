@@ -206,6 +206,19 @@ export const SizeGuidePage: React.FC = () => {
             ))}
           </div>
         </section>
+
+        <section className="space-y-4">
+          <h2 className="font-serif text-2xl text-stone-900">Size guides in other languages</h2>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-xs uppercase tracking-wider font-semibold">
+            <a href="/journal/storrelsesguide-parykk-norwegian" className="text-[#8E7348] hover:text-[#141414]">Norsk</a>
+            <a href="/journal/storleksguide-peruk-swedish" className="text-[#8E7348] hover:text-[#141414]">Svenska</a>
+            <a href="/journal/stoerrelsesguide-paryk-danish" className="text-[#8E7348] hover:text-[#141414]">Dansk</a>
+            <a href="/journal/groessentabelle-peruecke-german" className="text-[#8E7348] hover:text-[#141414]">Deutsch</a>
+            <a href="/journal/guide-des-tailles-perruque-french" className="text-[#8E7348] hover:text-[#141414]">Français</a>
+            <a href="/journal/guia-de-tallas-peluca-spanish" className="text-[#8E7348] hover:text-[#141414]">Español</a>
+            <a href="/journal/guida-alle-taglie-parrucca-italian" className="text-[#8E7348] hover:text-[#141414]">Italiano</a>
+          </div>
+        </section>
       </div>
     </div>
   );

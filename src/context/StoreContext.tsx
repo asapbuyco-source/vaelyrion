@@ -23,6 +23,7 @@ import { track } from '../lib/analytics';
 import { collectionBySlug } from '../data/collections';
 import { journalCategoryBySlug } from '../data/journalCategories';
 import { comparisonBySlug } from '../data/comparisons';
+import { PRODUCT_LOCALES, getProductTranslation } from '../data/productTranslations';
 
 export type Currency = 'EUR' | 'USD' | 'NOK' | 'GBP';
 
@@ -285,6 +286,9 @@ interface StoreContextType {
   selectedComparisonSlug: string | null;
   setComparison: (slug: string | null) => void;
 
+  // Localized product pages
+  activeLocale: string | null;
+
   // Cart
   cart: CartItem[];
   addToCart: (product: Product, options: {
@@ -393,6 +397,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [activeCollectionSlug, setActiveCollectionSlug] = useState<string | null>(initialCollection?.slug || null);
 
   const initialSegments = window.location.pathname.split('/').filter(Boolean);
+  const initialLocale = (PRODUCT_LOCALES as readonly string[]).includes(initialSegments[0])
+    && initialSegments[1] === 'products'
+    && initialSegments[2]
+    ? initialSegments[0]
+    : null;
   const initialJournalCategory = initialSegments[0] === 'journal' && initialSegments[1] === 'category' && initialSegments[2]
     ? journalCategoryBySlug(decodeURIComponent(initialSegments[2]))
     : null;
@@ -400,11 +409,16 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     ? comparisonBySlug(decodeURIComponent(initialSegments[1]))
     : null;
 
+  const [activeLocale, setActiveLocale] = useState<string | null>(initialLocale);
   const [activeJournalCategorySlug, setActiveJournalCategorySlug] = useState<string | null>(initialJournalCategory?.slug || null);
   const [selectedComparisonSlug, setSelectedComparisonSlug] = useState<string | null>(initialComparison?.slug || null);
 
   const [currentView, setCurrentViewState] = useState<ViewType>(() => {
     const [root, slug, third] = window.location.pathname.split('/').filter(Boolean);
+    if ((PRODUCT_LOCALES as readonly string[]).includes(root) && slug === 'products' && third) {
+      pendingProductSlugRef.current = decodeURIComponent(third);
+      return 'product';
+    }
     if (root === 'products') {
       if (slug) { pendingProductSlugRef.current = decodeURIComponent(slug); return 'product'; }
       return 'shop';
@@ -520,7 +534,13 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     switch (view) {
       case 'home': return '/';
       case 'shop': return '/shop';
-      case 'product': return productSlug ? `/products/${productSlug}` : '/shop';
+      case 'product': {
+        if (!productSlug) return '/shop';
+        if (activeLocale && getProductTranslation(productSlug, activeLocale)) {
+          return `/${activeLocale}/products/${productSlug}`;
+        }
+        return `/products/${productSlug}`;
+      }
       case 'discover': return '/journal';
       case 'discover-article': return articleSlug ? `/journal/${articleSlug}` : '/journal';
       case 'wishlist': return '/wishlist';
@@ -544,6 +564,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const setCurrentView = useCallback((view: ViewType) => {
     setCurrentViewState(view);
     if (view === 'shop') setActiveCollectionSlug(null);
+    if (view !== 'product') setActiveLocale(null);
     const productSlug = products.find(p => p.id === productIdRef.current)?.slug;
     const articleSlug = articles.find(a => a.id === articleIdRef.current)?.slug;
     const path = pathForView(view, productSlug, articleSlug);
@@ -596,7 +617,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   useEffect(() => {
     const parsePath = (pathname: string) => {
       const [root, slug, third] = pathname.split('/').filter(Boolean);
-      if (root === 'products') {
+      const isLocalizedProduct = (PRODUCT_LOCALES as readonly string[]).includes(root) && slug === 'products' && Boolean(third);
+      if (!isLocalizedProduct) setActiveLocale(null);
+
+      if (isLocalizedProduct) {
+        setActiveLocale(root);
+        pendingProductSlugRef.current = decodeURIComponent(third);
+        setCurrentViewState('product');
+      } else if (root === 'products') {
         if (slug) { pendingProductSlugRef.current = decodeURIComponent(slug); setCurrentViewState('product'); }
         else setCurrentViewState('shop');
       } else if (root === 'journal' && slug === 'category' && third) {
@@ -1085,6 +1113,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setJournalCategory,
       selectedComparisonSlug,
       setComparison,
+      activeLocale,
       cart,
       addToCart,
       removeFromCart,

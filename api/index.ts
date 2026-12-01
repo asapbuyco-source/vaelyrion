@@ -165,7 +165,16 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
       freq: 'monthly',
     }));
 
-    const urls = [...staticPages, ...collectionPages, ...journalCategoryPages, ...comparisonPages, ...productUrls, ...articleUrls];
+    const localizedProductUrls: Array<{ loc: string; priority: string; freq: string; lastmod?: string; image?: string; imageTitle?: string; imageCaption?: string }> = (products.data || []).flatMap((product: any) =>
+      translatedLocalesForProduct(product.slug).map((locale) => ({
+        loc: `${origin}/${locale}/products/${encodeURIComponent(product.slug)}`,
+        priority: '0.6',
+        freq: 'weekly',
+        lastmod: product.updated_at || undefined,
+      })),
+    );
+
+    const urls = [...staticPages, ...collectionPages, ...journalCategoryPages, ...comparisonPages, ...productUrls, ...localizedProductUrls, ...articleUrls];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(u => `  <url>
@@ -284,6 +293,7 @@ import { languageFromSlug } from '../server/lib/locale.js';
 import { COLLECTIONS, collectionBySlug } from '../src/data/collections.js';
 import { JOURNAL_CATEGORIES, journalCategoryBySlug } from '../src/data/journalCategories.js';
 import { COMPARISONS, comparisonBySlug } from '../src/data/comparisons.js';
+import { PRODUCT_LOCALES, getProductTranslation, translatedLocalesForProduct } from '../src/data/productTranslations.js';
 import { ARTICLE_FAQS } from '../server/lib/articleFaqs.js';
 
 const LANGUAGE_SUFFIXES = ['norwegian', 'swedish', 'danish', 'italian', 'spanish', 'german', 'french'];
@@ -401,6 +411,89 @@ const serveSpa = async (res: Response, meta: MetaInput) => {
   res.send(injectMeta(shell, meta));
 };
 
+// SEO: localized product pages for hand-translated products (/:locale/products/:slug)
+app.get('/:locale/products/:slug', async (req: Request, res: Response) => {
+  const locale = String(req.params.locale);
+  const slug = String(req.params.slug);
+  if (!(PRODUCT_LOCALES as readonly string[]).includes(locale)) {
+    return res.redirect(301, `/products/${encodeURIComponent(slug)}`);
+  }
+
+  const origin = SITE_ORIGIN;
+  try {
+    const { data, error } = await supabase
+      .from('products')
+      .select('*, categories(name, slug), product_variants(attributes), product_images(image_url, sort_order)')
+      .eq('slug', slug)
+      .eq('status', 'active')
+      .single();
+
+    const translation = getProductTranslation(slug, locale);
+    if (error || !data || !translation) {
+      return res.redirect(301, `/products/${encodeURIComponent(slug)}`);
+    }
+
+    const images = Array.isArray(data.product_images) ? data.product_images.map((img: any) => img.image_url).filter(Boolean) : [];
+    const image = images[0] || '/brand/tanelia-favicon.png';
+    const canonical = `${origin}/${locale}/products/${encodeURIComponent(slug)}`;
+    const englishUrl = `${origin}/products/${encodeURIComponent(slug)}`;
+
+    const alternates = [
+      { hreflang: 'en', href: englishUrl },
+      ...translatedLocalesForProduct(slug).map((entry) => ({
+        hreflang: entry,
+        href: `${origin}/${entry}/products/${encodeURIComponent(slug)}`,
+      })),
+      { hreflang: 'x-default', href: englishUrl },
+    ];
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Product',
+          name: translation.title,
+          description: translation.description,
+          image: images.length > 0 ? images : image,
+          brand: { '@type': 'Brand', name: 'Tanelia' },
+          sku: data.slug,
+          offers: {
+            '@type': 'Offer',
+            url: canonical,
+            priceCurrency: 'EUR',
+            price: data.selling_price,
+            availability: data.is_preorder ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${origin}/shop` },
+            { '@type': 'ListItem', position: 3, name: translation.title, item: canonical },
+          ],
+        },
+      ],
+    };
+
+    const bodyHtml = `<noscript><h1>${escapeHtml(translation.title)}</h1><p>${escapeHtml(translation.description)}</p><p><a href="${englishUrl}">English version</a></p></noscript>`;
+
+    await serveSpa(res, {
+      title: translation.seoTitle,
+      description: translation.seoDescription,
+      canonical,
+      image,
+      lang: locale,
+      alternates,
+      jsonLd,
+      bodyHtml,
+    });
+  } catch (error: any) {
+    console.error('Localized product page failed:', error?.message || error);
+    return res.redirect(301, `/products/${encodeURIComponent(slug)}`);
+  }
+});
+
 // SEO: server-rendered meta for product pages
 const CATEGORY_LABELS: Record<string, string> = {
   wigs: 'HD Lace Wig',
@@ -458,11 +551,23 @@ app.get('/products/:slug', async (req: Request, res: Response) => {
     const description = data.seo_description
       || `${data.name}${texture ? ` in ${texture}` : ''} — a ${categoryLabel.toLowerCase()} crafted from single-donor human hair and prepared in Oslo.`;
     const canonical = `${origin}/products/${encodeURIComponent(data.slug)}`;
+    const productLocales = translatedLocalesForProduct(data.slug);
+    const productAlternates = productLocales.length > 0
+      ? [
+          { hreflang: 'en', href: canonical },
+          ...productLocales.map((locale) => ({
+            hreflang: locale,
+            href: `${origin}/${locale}/products/${encodeURIComponent(data.slug)}`,
+          })),
+          { hreflang: 'x-default', href: canonical },
+        ]
+      : undefined;
     await serveSpa(res, {
       title,
       description,
       canonical,
       image,
+      alternates: productAlternates,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [

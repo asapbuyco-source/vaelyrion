@@ -12,10 +12,6 @@ import { LiveChat } from './components/common/LiveChat';
 // Pages
 import { HomePage } from './components/home/HomePage';
 import { ShopPage } from './components/shop/ShopPage';
-import { ProductDetailPage } from './components/shop/ProductDetailPage';
-import { DiscoverPage } from './components/discover/DiscoverPage';
-import { ArticleDetailPage } from './components/discover/ArticleDetailPage';
-import { JournalCategoryPage } from './components/discover/JournalCategoryPage';
 import { WishlistPage } from './components/wishlist/WishlistPage';
 import { OrderConfirmationPage } from './components/orders/OrderConfirmationPage';
 import { OrderTrackingPage } from './components/orders/OrderTrackingPage';
@@ -24,9 +20,15 @@ import { ShippingPolicyPage } from './components/pages/ShippingPolicyPage';
 import { ReturnsPolicyPage } from './components/pages/ReturnsPolicyPage';
 import { FaqPage } from './components/pages/FaqPage';
 import { ContactPage } from './components/pages/ContactPage';
-import { SizeGuidePage } from './components/pages/SizeGuidePage';
-import { ComparePage } from './components/pages/ComparePage';
-import { ComparisonDetailPage } from './components/pages/ComparisonDetailPage';
+
+// Content-heavy views are split into their own chunks.
+const ProductDetailPage = lazy(() => import('./components/shop/ProductDetailPage').then((module) => ({ default: module.ProductDetailPage })));
+const DiscoverPage = lazy(() => import('./components/discover/DiscoverPage').then((module) => ({ default: module.DiscoverPage })));
+const ArticleDetailPage = lazy(() => import('./components/discover/ArticleDetailPage').then((module) => ({ default: module.ArticleDetailPage })));
+const JournalCategoryPage = lazy(() => import('./components/discover/JournalCategoryPage').then((module) => ({ default: module.JournalCategoryPage })));
+const SizeGuidePage = lazy(() => import('./components/pages/SizeGuidePage').then((module) => ({ default: module.SizeGuidePage })));
+const ComparePage = lazy(() => import('./components/pages/ComparePage').then((module) => ({ default: module.ComparePage })));
+const ComparisonDetailPage = lazy(() => import('./components/pages/ComparisonDetailPage').then((module) => ({ default: module.ComparisonDetailPage })));
 
 // Heavy, non-home views are split into their own chunks.
 const CheckoutPage = lazy(() =>
@@ -39,10 +41,14 @@ const AdminPage = lazy(() =>
   import('./components/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
 );
 import { collectionBySlug } from './data/collections';
+import { getProductTranslation } from './data/productTranslations';
 
 const AppContent: React.FC = () => {
-  const { currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug } = useStore();
+  const { currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug, activeLocale } = useStore();
   const activeCollection = currentView === 'shop' ? collectionBySlug(activeCollectionSlug) : null;
+  const productTranslation = currentView === 'product' && selectedProduct && activeLocale
+    ? getProductTranslation(selectedProduct.slug, activeLocale)
+    : null;
 
   useEffect(() => {
     const pageMeta: Record<string, { title: string; description: string }> = {
@@ -77,14 +83,14 @@ const AppContent: React.FC = () => {
     const isArticle = currentView === 'discover-article' && selectedArticle;
 
     const title = isProduct
-      ? (selectedProduct.seoTitle || `${selectedProduct.title} | Tanelia`)
+      ? (productTranslation?.seoTitle || productTranslation?.title || selectedProduct.seoTitle || `${selectedProduct.title} | Tanelia`)
       : isArticle
         ? (selectedArticle.title || 'Tanelia Journal')
         : activeCollection
           ? activeCollection.title
           : fallback.title;
     const description = isProduct
-      ? (selectedProduct.seoDescription || selectedProduct.description)
+      ? (productTranslation?.seoDescription || productTranslation?.description || selectedProduct.seoDescription || selectedProduct.description)
       : isArticle
         ? (selectedArticle.subtitle || 'A Tanelia Journal story on hair craft, care, and sourcing.')
         : activeCollection
@@ -92,7 +98,7 @@ const AppContent: React.FC = () => {
           : fallback.description;
 
     document.title = title;
-    document.documentElement.lang = isArticle ? (selectedArticle.language || 'en') : 'en';
+    document.documentElement.lang = productTranslation && activeLocale ? activeLocale : isArticle ? (selectedArticle.language || 'en') : 'en';
     const descriptionTag = document.querySelector('meta[name="description"]');
     descriptionTag?.setAttribute('content', description);
     const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -220,7 +226,7 @@ const AppContent: React.FC = () => {
         ]
       });
     }
-  }, [currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug]);
+  }, [currentView, selectedProduct, articles, selectedArticleId, activeCollectionSlug, activeLocale]);
 
   // Scroll to top upon navigation
   useEffect(() => {

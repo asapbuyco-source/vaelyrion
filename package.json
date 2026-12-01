@@ -19,7 +19,8 @@
         "content:publish": "tsx server/content/publish.ts",
         "seo:indexnow": "tsx server/seo/indexnow.ts",
         "seo:products": "tsx server/seo/productSeo.ts",
-        "seo:links": "tsx server/seo/linkAudit.ts"
+        "seo:links": "tsx server/seo/linkAudit.ts",
+        "seo:research": "tsx server/seo/keywordResearch.ts"
     },
     "dependencies": {
         "@google/genai": "^2.4.0",

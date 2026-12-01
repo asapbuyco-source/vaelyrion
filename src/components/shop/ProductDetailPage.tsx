@@ -27,6 +27,7 @@ import { CATEGORY_TO_COLLECTION, collectionBySlug } from '../../data/collections
 import { lengthSurchargeEuros } from '../../lib/pricing';
 import { track } from '../../lib/analytics';
 import { GUIDES_BY_CATEGORY, GUIDES_BY_TEXTURE } from '../../data/guideMaps';
+import { getProductTranslation, translatedLocalesForProduct } from '../../data/productTranslations';
 
 const PRODUCT_FAQS = [
   {
@@ -58,7 +59,8 @@ export const ProductDetailPage: React.FC = () => {
     products,
     articles,
     showToast,
-    setCollection
+    setCollection,
+    activeLocale
   } = useStore();
 
   const product = selectedProduct || (products.length > 0 ? products[0] : null);
@@ -129,6 +131,9 @@ export const ProductDetailPage: React.FC = () => {
 
   // Length price calculation — mirrors the server rule (server/lib/pricing.ts)
   const currentUnitPrice = product.price + lengthSurchargeEuros(selectedLength);
+  const translation = activeLocale ? getProductTranslation(product.slug, activeLocale) : null;
+  const displayTitle = translation?.title || product.title;
+  const displayDescription = translation?.description || product.description;
   const isSaved = isInWishlist(product.id);
 
   const handleAddToBag = () => {
@@ -193,7 +198,7 @@ export const ProductDetailPage: React.FC = () => {
               ...(collection
                 ? [{ label: collection.h1, href: `/collections/${collection.slug}`, onClick: () => setCollection(collection.slug) }]
                 : []),
-              { label: product.title },
+              { label: displayTitle },
             ]}
           />
         );
@@ -213,7 +218,7 @@ export const ProductDetailPage: React.FC = () => {
             <span>/</span>
             <span className="capitalize">{product.category}</span>
             <span>/</span>
-            <span className="text-black font-medium truncate max-w-[200px] sm:max-w-xs">{product.title}</span>
+            <span className="text-black font-medium truncate max-w-[200px] sm:max-w-xs">{displayTitle}</span>
           </div>
 
           <button 
@@ -328,11 +333,26 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               <h1 className="font-serif text-2xl sm:text-3xl font-medium tracking-tight text-[#141414] leading-tight">
-                {product.title}
+                {displayTitle}
               </h1>
 
+              {translatedLocalesForProduct(product.slug).length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider">
+                  <a href={`/products/${product.slug}`} className={!activeLocale ? 'font-bold text-stone-900' : 'text-stone-500 hover:text-[#8E7348]'}>EN</a>
+                  {translatedLocalesForProduct(product.slug).map((locale) => (
+                    <a
+                      key={locale}
+                      href={`/${locale}/products/${product.slug}`}
+                      className={activeLocale === locale ? 'font-bold text-stone-900' : 'text-stone-500 hover:text-[#8E7348]'}
+                    >
+                      {locale.toUpperCase()}
+                    </a>
+                  ))}
+                </div>
+              )}
+
               <p className="text-xs sm:text-sm text-stone-600 font-light leading-relaxed">
-                {product.description}
+                {displayDescription}
               </p>
 
               {/* Price */}
