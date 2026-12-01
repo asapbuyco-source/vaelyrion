@@ -303,7 +303,7 @@ export const MOCK_PRODUCTS: Product[] = [
     reviewCount: 0,
     images: [
       '/journal-covers/tanelia-marlene-loose-wave.webp',
-      '/journal-covers/tanelia-rosalie-deep-wave-56.webp',
+      '/journal-covers/tanelia-rosalie-deep-wave-82.webp',
       '/journal-covers/tanelia-fleur-bone-straight.webp',
       '/journal-covers/tanelia-opaline-deep-wave.webp'
     ],

@@ -37,7 +37,7 @@ export const CategoryVisuals: React.FC = () => {
       title: 'Clip-In Extensions',
       subtitle: 'Ultra-flat polyurethane band sets',
       category: 'extensions' as CategoryType,
-      image: '/journal-covers/tanelia-honorine-bone-straight.webp',
+      image: '/journal-covers/tanelia-paloma-kinky-curly-157.webp',
       tag: 'Instant Volume',
       span: ''
     },
