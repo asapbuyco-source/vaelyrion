@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Heart, Star, ShoppingBag } from 'lucide-react';
 import { Product } from '../../types';
 import { useStore } from '../../context/StoreContext';
+import { getProductTranslation } from '../../data/productTranslations';
 import { SmartImage } from '../common/SmartImage';
 
 interface ProductCardProps {
@@ -18,12 +19,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, animationDela
     isInWishlist, 
     setSelectedProductId, 
     setCurrentView,
-    addToCart
+    addToCart,
+    activeLocale
   } = useStore();
 
   const [isHovered, setIsHovered] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
   const isSaved = isInWishlist(product.id);
+  const translation = activeLocale ? getProductTranslation(product.slug, activeLocale) : null;
+  const displayTitle = translation?.title || product.title;
 
   const handleCardClick = () => {
     setSelectedProductId(product.id);
@@ -69,7 +73,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, animationDela
       <div className="relative overflow-hidden bg-[#EFEAE4]" style={{ borderRadius: '0', aspectRatio: '3/4' }}>
 <SmartImage
           src={activeImage}
-          alt={`${product.title}${product.textures?.length ? ` - ${product.textures.join(', ')}` : ''}${product.lengths?.length ? ` ${product.lengths.join(', ')}` : ''} | Tanelia hair`}
+          alt={`${displayTitle}${product.textures?.length ? ` - ${product.textures.join(', ')}` : ''}${product.lengths?.length ? ` ${product.lengths.join(', ')}` : ''} | Tanelia hair`}
           fallbackKind={fallbackFor(product.category)}
           className="w-full h-full object-cover object-center transition-transform duration-700 ease-out will-change-transform"
           style={{ transform: isHovered ? 'scale(1.05)' : 'scale(1)' }}
@@ -155,12 +159,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, animationDela
 
         {/* Product Title */}
         <h3 className="font-serif text-base sm:text-lg font-medium text-[#141414] group-hover:text-[#8E7348] transition-colors duration-300 leading-snug line-clamp-2 flex-1">
-          {product.title}
+          {displayTitle}
         </h3>
 
-        <p className="text-xs text-stone-400 font-light mt-1 line-clamp-1">
-          {product.subtitle}
-        </p>
+        {!translation && (
+          <p className="text-xs text-stone-400 font-light mt-1 line-clamp-1">
+            {product.subtitle}
+          </p>
+        )}
 
         {/* Price Row */}
         <div className="mt-4 flex items-center justify-between">

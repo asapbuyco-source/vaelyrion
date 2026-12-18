@@ -1,5 +1,7 @@
 // FAQ content for the core guides. The same entries are rendered visibly in the
 // article body and emitted as FAQPage structured data.
+import { GENERATED_ARTICLE_FAQS } from './articleFaqs.generated.js';
+
 export interface ArticleFaq {
   q: string;
   a: string;
@@ -76,4 +78,5 @@ export const ARTICLE_FAQS: Record<string, ArticleFaq[]> = {
       a: 'Yes. A closure is designed to finish a bundle install. Match the closure texture, origin and colour to the bundles so the hair behaves consistently.',
     },
   ],
+  ...GENERATED_ARTICLE_FAQS,
 };

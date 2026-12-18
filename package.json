@@ -17,6 +17,7 @@
         "media:migrate": "tsx server/media/migrateImages.ts",
         "media:variants": "tsx server/media/generateVariants.ts",
         "content:publish": "tsx server/content/publish.ts",
+        "content:depth": "tsx server/content/buildDepth.ts",
         "media:covers": "tsx server/content/assignCovers.ts",
         "media:pool": "tsx server/media/buildCoverPool.ts",
         "seo:indexnow": "tsx server/seo/indexnow.ts",

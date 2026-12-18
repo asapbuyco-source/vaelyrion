@@ -19,6 +19,7 @@ import { analyticsRouter } from '../server/routes/analytics.routes.js';
 import { AdminController } from '../server/controllers/admin.controller.js';
 import { CheckoutController } from '../server/controllers/checkout.controller.js';
 import { supabase } from '../server/config/supabase.js';
+import { loadCatalogProducts, selectFeaturedProducts, productUrl } from '../server/lib/featuredProducts.js';
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -299,6 +300,32 @@ import { ARTICLE_FAQS } from '../server/lib/articleFaqs.js';
 const LANGUAGE_SUFFIXES = ['norwegian', 'swedish', 'danish', 'italian', 'spanish', 'german', 'french'];
 const baseSlugFor = (slug: string): string =>
   slug.replace(new RegExp(`-(${LANGUAGE_SUFFIXES.join('|')})$`, 'i'), '');
+
+// Minimal server-side renderer for article markdown blocks. Used inside
+// <noscript> so the article body and its links exist in the initial HTML for
+// crawlers that do not execute JavaScript.
+const renderArticleContent = (content: unknown): string => {
+  const blocks = String(content || '')
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+  const inline = (text: string) =>
+    escapeHtml(text)
+      .replace(/\[([^\]]+)\]\((\/[^)\s]+|https?:\/\/[^)\s]+)\)/g, (_match, label, href) => `<a href="${href}">${label}</a>`)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return blocks
+    .map((block) => {
+      if (block.startsWith('### ')) return `<h3>${inline(block.slice(4))}</h3>`;
+      if (block.startsWith('## ')) return `<h2>${inline(block.slice(3))}</h2>`;
+      if (block.startsWith('# ')) return `<h2>${inline(block.slice(2))}</h2>`;
+      const lines = block.split('\n');
+      if (lines.length > 0 && lines.every((line) => line.trim().startsWith('- '))) {
+        return `<ul>${lines.map((line) => `<li>${inline(line.trim().slice(2))}</li>`).join('')}</ul>`;
+      }
+      return `<p>${inline(block)}</p>`;
+    })
+    .join('\n');
+};
 
 // Build a full hreflang cluster for a translated article. Articles in the same
 // translation group share a base slug; each language variant is a sibling.
@@ -704,7 +731,10 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
       author: { '@type': 'Organization', name: data.author || 'Tanelia Editorial' },
       publisher: { '@type': 'Organization', name: 'Tanelia', url: origin },
       datePublished: data.published_at || undefined,
+      dateModified: data.updated_at || data.published_at || undefined,
       inLanguage: lang,
+      articleSection: data.category || undefined,
+      wordCount: String(data.content || '').split(/\s+/).filter(Boolean).length,
       mainEntityOfPage: canonical,
     };
     const faqs = ARTICLE_FAQS[data.slug];
@@ -725,8 +755,9 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
         }
       : { '@context': 'https://schema.org', ...blogPosting };
 
-    // Crawlable related links so every guide has server-side inbound links.
-    let bodyHtml = '';
+    // Crawlable related links and featured products so every guide has
+    // server-side links to other guides and to localized product pages.
+    let relatedHtml = '';
     if (data.category) {
       try {
         const { data: related } = await supabase
@@ -738,10 +769,24 @@ app.get('/journal/:slug', async (req: Request, res: Response) => {
           .order('published_at', { ascending: false })
           .limit(4);
         if (related && related.length > 0) {
-          bodyHtml = `<noscript><nav aria-label="Related reading"><ul>${related.map((entry: any) => `<li><a href="${origin}/journal/${encodeURIComponent(entry.slug)}">${escapeHtml(entry.title)}</a></li>`).join('')}</ul></nav></noscript>`;
+          relatedHtml = `<nav aria-label="Related reading"><ul>${related.map((entry: any) => `<li><a href="${origin}/journal/${encodeURIComponent(entry.slug)}">${escapeHtml(entry.title)}</a></li>`).join('')}</ul></nav>`;
         }
       } catch { /* related links are optional */ }
     }
+
+    let featuredHtml = '';
+    try {
+      const catalog = await loadCatalogProducts();
+      const featured = selectFeaturedProducts(data, catalog, 2);
+      if (featured.length > 0) {
+        featuredHtml = `<nav aria-label="Featured products"><ul>${featured
+          .map((product) => `<li><a href="${escapeHtml(productUrl(origin, product.slug, lang))}">${escapeHtml(product.name)}</a></li>`)
+          .join('')}</ul></nav>`;
+      }
+    } catch { /* featured links are optional */ }
+
+    const articleHtml = `<article><h1>${escapeHtml(data.title)}</h1>${renderArticleContent(data.content)}</article>`;
+    const bodyHtml = `<noscript>${articleHtml}${relatedHtml}${featuredHtml}</noscript>`;
 
     await serveSpa(res, {
       title,

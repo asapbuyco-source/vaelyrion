@@ -453,6 +453,19 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [selectedArticleId, setSelectedArticleIdState] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
+  // Localized journal articles keep their language in context so product cards
+  // inside the article route to localized product pages when a translation exists.
+  useEffect(() => {
+    if (currentView !== 'discover-article') return;
+    const article = articles.find((entry) => entry.id === selectedArticleId);
+    const language = (article as any)?.language;
+    if (language && (PRODUCT_LOCALES as readonly string[]).includes(language)) {
+      setActiveLocale(language);
+    } else {
+      setActiveLocale(null);
+    }
+  }, [currentView, selectedArticleId, articles]);
+
   // Currency
   const [currency, setCurrency] = useState<Currency>(() => {
     try {
@@ -573,7 +586,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
     track('page_view', { path });
     if (view === 'checkout') track('begin_checkout');
-  }, [products, articles]);
+  }, [products, articles, activeLocale]);
 
   const resolvePendingSlug = useCallback(() => {
     if (pendingProductSlugRef.current && products.length > 0) {

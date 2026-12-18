@@ -10,6 +10,7 @@ import { supabase } from '../config/supabase.js';
 import { COLLECTIONS } from '../../src/data/collections.js';
 import { JOURNAL_CATEGORIES } from '../../src/data/journalCategories.js';
 import { COMPARISONS } from '../../src/data/comparisons.js';
+import { PRODUCT_TRANSLATIONS, PRODUCT_LOCALES } from '../../src/data/productTranslations.js';
 
 const REPORT_DIR = path.join(process.cwd(), 'server', 'seo', 'reports');
 
@@ -48,6 +49,16 @@ const main = async () => {
   articleList.forEach((article) => known.add(`/journal/${article.slug}`));
   productList.forEach((product) => known.add(`/products/${product.slug}`));
 
+  const activeProductSlugs = new Set(productList.map((product) => product.slug));
+  const isKnownLocalizedProduct = (target: string): boolean => {
+    const match = target.match(/^\/([a-z]{2})\/products\/([^/]+)$/);
+    if (!match) return false;
+    const [, locale, slug] = match;
+    if (!(PRODUCT_LOCALES as readonly string[]).includes(locale)) return false;
+    if (!activeProductSlugs.has(slug)) return false;
+    return Boolean((PRODUCT_TRANSLATIONS as Record<string, Record<string, unknown>>)[slug]?.[locale]);
+  };
+
   const broken: Array<{ source: string; url: string }> = [];
   const inbound = new Map<string, Set<string>>();
   articleList.forEach((article) => inbound.set(article.slug, new Set()));
@@ -55,7 +66,7 @@ const main = async () => {
   for (const article of articleList) {
     for (const link of extractLinks(article.content || '')) {
       const target = normalise(link);
-      if (!known.has(target)) {
+      if (!known.has(target) && !isKnownLocalizedProduct(target)) {
         broken.push({ source: article.slug, url: link });
         continue;
       }
