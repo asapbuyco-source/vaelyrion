@@ -99,7 +99,7 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
     const origin = process.env.SITE_URL || 'https://www.tanelia.shop';
     const [products, articles, productImages] = await Promise.all([
       supabase.from('products').select('id, slug, updated_at, name').eq('status', 'active'),
-      supabase.from('journal_articles').select('slug, published_at, title, cover_image_url, excerpt').eq('status', 'published'),
+      supabase.from('journal_articles').select('slug, published_at, updated_at, title, cover_image_url, excerpt').eq('status', 'published'),
       supabase.from('product_images').select('product_id, image_url, sort_order').order('sort_order', { ascending: true })
     ]);
     if (products.error) throw products.error;
@@ -134,13 +134,13 @@ app.get('/sitemap.xml', async (_req: Request, res: Response) => {
       imageTitle: p.name,
       imageCaption: p.name ? `${p.name} — a Tanelia creation in single-donor hair.` : undefined
     }));
-    const EDITORIAL_FALLBACK_IMAGE = 'https://cdn.shopify.com/s/files/1/2465/8681/files/2085320187267063808XAthZtraG4AWmex5_59fc5448-331b-4270-8cd2-8dfbc8c32be3.png?width=1200';
+    const EDITORIAL_FALLBACK_IMAGE = `${origin}/journal-covers/tanelia-fleur-bone-straight.webp`;
 
     const articleUrls = (articles.data || []).map((a: any) => ({
       loc: `${origin}/journal/${encodeURIComponent(a.slug)}`,
       priority: '0.6',
       freq: 'monthly',
-      lastmod: a.published_at || undefined,
+      lastmod: a.updated_at || a.published_at || undefined,
       image: a.cover_image_url
         ? (/^https?:\/\//i.test(a.cover_image_url) ? a.cover_image_url : `${origin}${a.cover_image_url}`)
         : EDITORIAL_FALLBACK_IMAGE,
