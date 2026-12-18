@@ -1,0 +1,681 @@
+{
+  "generatedAt": "2026-12-18T11:38:31.648Z",
+  "status": "phase-0-plan",
+  "collections": [
+    {
+      "slug": "hd-lace-wigs",
+      "label": "HD Lace Wigs",
+      "h1": "HD Lace Wigs",
+      "targetKeyword": "hd lace wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "lace",
+        "values": [
+          "13x6 HD Lace"
+        ]
+      },
+      "productCount": 11,
+      "productSlugs": [
+        "tanelia-elan-signature",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "transparent-lace-wigs",
+      "label": "Transparent Lace Wigs",
+      "h1": "Transparent Lace Wigs",
+      "targetKeyword": "transparent lace wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "lace",
+        "values": [
+          "Transparent Lace"
+        ]
+      },
+      "productCount": 15,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-gisela-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-katell-bone-straight",
+        "tanelia-kelya-body-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "body-wave-wigs",
+      "label": "Body Wave Wigs",
+      "h1": "Body Wave Wigs",
+      "targetKeyword": "body wave wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Body Wave"
+        ]
+      },
+      "productCount": 12,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-elan-signature",
+        "tanelia-idalie-loose-wave",
+        "tanelia-kelya-body-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "16-inch-wigs",
+      "label": "16 Inch Wigs",
+      "h1": "16 Inch Wigs",
+      "targetKeyword": "16 inch wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "length",
+        "inch": 16
+      },
+      "productCount": 13,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-elan-signature",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-kelya-body-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "18-inch-wigs",
+      "label": "18 Inch Wigs",
+      "h1": "18 Inch Wigs",
+      "targetKeyword": "18 inch wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "length",
+        "inch": 18
+      },
+      "productCount": 12,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "20-inch-wigs",
+      "label": "20 Inch Wigs",
+      "h1": "20 Inch Wigs",
+      "targetKeyword": "20 inch wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "length",
+        "inch": 20
+      },
+      "productCount": 14,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-elan-signature",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave",
+        "tanelia-serein-deep-wave"
+      ]
+    },
+    {
+      "slug": "22-inch-wigs",
+      "label": "22 Inch Wigs",
+      "h1": "22 Inch Wigs",
+      "targetKeyword": "22 inch wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "length",
+        "inch": 22
+      },
+      "productCount": 12,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-francette-bone-straight",
+        "tanelia-gilberte-kinky-curly",
+        "tanelia-idalie-loose-wave",
+        "tanelia-louisa-loose-wave",
+        "tanelia-mirya-platinum-blonde",
+        "tanelia-nina-signature",
+        "tanelia-olive-deep-wave",
+        "tanelia-oriane-signature",
+        "tanelia-pomme-platinum-blonde",
+        "tanelia-quiterie-signature",
+        "tanelia-renee-water-wave"
+      ]
+    },
+    {
+      "slug": "24-inch-wigs",
+      "label": "24 Inch Wigs",
+      "h1": "24 Inch Wigs",
+      "targetKeyword": "24 inch wigs",
+      "category": "wigs",
+      "filter": {
+        "kind": "length",
+        "inch": 24
+      },
+      "productCount": 6,
+      "productSlugs": [
+        "tanelia-dahlia-loose-wave",
+        "tanelia-elan-signature",
+        "tanelia-francette-bone-straight",
+        "tanelia-idalie-loose-wave",
+        "tanelia-olive-deep-wave",
+        "tanelia-serein-deep-wave"
+      ]
+    },
+    {
+      "slug": "body-wave-bundles",
+      "label": "Body Wave Bundles",
+      "h1": "Body Wave Bundles",
+      "targetKeyword": "body wave bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Body Wave"
+        ]
+      },
+      "productCount": 22,
+      "productSlugs": [
+        "tanelia-berenice-water-wave",
+        "tanelia-cerise-body-wave",
+        "tanelia-dina-water-wave",
+        "tanelia-elodie-body-wave",
+        "tanelia-estelle-body-wave",
+        "tanelia-faustine-water-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-hana-body-wave",
+        "tanelia-helene-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-kenza-loose-wave",
+        "tanelia-laure-loose-wave",
+        "tanelia-lise-raw-bundle",
+        "tanelia-lumiere-body-wave",
+        "tanelia-nell-loose-wave",
+        "tanelia-noemie-deep-wave",
+        "tanelia-orla-loose-wave",
+        "tanelia-quinta-loose-wave",
+        "tanelia-rhea-loose-wave",
+        "tanelia-rosalie-deep-wave",
+        "tanelia-solene-water-wave",
+        "tanelia-zelie-body-wave"
+      ]
+    },
+    {
+      "slug": "straight-bundles",
+      "label": "Straight Bundles",
+      "h1": "Straight Bundles",
+      "targetKeyword": "straight hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Straight"
+        ]
+      },
+      "productCount": 16,
+      "productSlugs": [
+        "tanelia-aurelie-bone-straight",
+        "tanelia-daphne-bone-straight",
+        "tanelia-eloise-bone-straight",
+        "tanelia-estelle-body-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-helene-bone-straight",
+        "tanelia-josette-bone-straight",
+        "tanelia-luna-kinky-curly",
+        "tanelia-meline-bone-straight",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-naia-bone-straight",
+        "tanelia-pia-bone-straight",
+        "tanelia-simone-bone-straight",
+        "tanelia-varda-kinky-curly",
+        "tanelia-victoire-bone-straight",
+        "tanelia-xandra-kinky-curly"
+      ]
+    },
+    {
+      "slug": "loose-wave-bundles",
+      "label": "Loose Wave Bundles",
+      "h1": "Loose Wave Bundles",
+      "targetKeyword": "loose wave bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Loose Wave"
+        ]
+      },
+      "productCount": 8,
+      "productSlugs": [
+        "tanelia-juliette-loose-wave",
+        "tanelia-kenza-loose-wave",
+        "tanelia-laure-loose-wave",
+        "tanelia-lumiere-body-wave",
+        "tanelia-nell-loose-wave",
+        "tanelia-orla-loose-wave",
+        "tanelia-quinta-loose-wave",
+        "tanelia-rhea-loose-wave"
+      ]
+    },
+    {
+      "slug": "kinky-curly-bundles",
+      "label": "Kinky Curly Bundles",
+      "h1": "Kinky Curly Bundles",
+      "targetKeyword": "kinky curly bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Kinky Curly"
+        ]
+      },
+      "productCount": 7,
+      "productSlugs": [
+        "tanelia-luna-kinky-curly",
+        "tanelia-madeleine-curly",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-odele-curly",
+        "tanelia-queralt-curly",
+        "tanelia-varda-kinky-curly",
+        "tanelia-xandra-kinky-curly"
+      ]
+    },
+    {
+      "slug": "14-inch-bundles",
+      "label": "14 Inch Bundles",
+      "h1": "14 Inch Bundles",
+      "targetKeyword": "14 inch hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "length",
+        "inch": 14
+      },
+      "productCount": 36,
+      "productSlugs": [
+        "tanelia-aurelie-bone-straight",
+        "tanelia-berenice-water-wave",
+        "tanelia-cerise-body-wave",
+        "tanelia-daphne-bone-straight",
+        "tanelia-dina-water-wave",
+        "tanelia-elodie-body-wave",
+        "tanelia-eloise-bone-straight",
+        "tanelia-estelle-body-wave",
+        "tanelia-faustine-water-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-hana-body-wave",
+        "tanelia-helene-bone-straight",
+        "tanelia-josette-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-kenza-loose-wave",
+        "tanelia-laure-loose-wave",
+        "tanelia-luna-kinky-curly",
+        "tanelia-madeleine-curly",
+        "tanelia-meline-bone-straight",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-naia-bone-straight",
+        "tanelia-nell-loose-wave",
+        "tanelia-noemie-deep-wave",
+        "tanelia-odele-curly",
+        "tanelia-orla-loose-wave",
+        "tanelia-pia-bone-straight",
+        "tanelia-queralt-curly",
+        "tanelia-quinta-loose-wave",
+        "tanelia-rhea-loose-wave",
+        "tanelia-rosalie-deep-wave",
+        "tanelia-simone-bone-straight",
+        "tanelia-solene-water-wave",
+        "tanelia-varda-kinky-curly",
+        "tanelia-victoire-bone-straight",
+        "tanelia-xandra-kinky-curly",
+        "tanelia-zelie-body-wave"
+      ]
+    },
+    {
+      "slug": "18-inch-bundles",
+      "label": "18 Inch Bundles",
+      "h1": "18 Inch Bundles",
+      "targetKeyword": "18 inch hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "length",
+        "inch": 18
+      },
+      "productCount": 37,
+      "productSlugs": [
+        "tanelia-aurelie-bone-straight",
+        "tanelia-berenice-water-wave",
+        "tanelia-cerise-body-wave",
+        "tanelia-daphne-bone-straight",
+        "tanelia-dina-water-wave",
+        "tanelia-elodie-body-wave",
+        "tanelia-eloise-bone-straight",
+        "tanelia-estelle-body-wave",
+        "tanelia-faustine-water-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-hana-body-wave",
+        "tanelia-helene-bone-straight",
+        "tanelia-josette-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-kenza-loose-wave",
+        "tanelia-laure-loose-wave",
+        "tanelia-lumiere-body-wave",
+        "tanelia-luna-kinky-curly",
+        "tanelia-madeleine-curly",
+        "tanelia-meline-bone-straight",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-naia-bone-straight",
+        "tanelia-nell-loose-wave",
+        "tanelia-noemie-deep-wave",
+        "tanelia-odele-curly",
+        "tanelia-orla-loose-wave",
+        "tanelia-pia-bone-straight",
+        "tanelia-queralt-curly",
+        "tanelia-quinta-loose-wave",
+        "tanelia-rhea-loose-wave",
+        "tanelia-rosalie-deep-wave",
+        "tanelia-simone-bone-straight",
+        "tanelia-solene-water-wave",
+        "tanelia-varda-kinky-curly",
+        "tanelia-victoire-bone-straight",
+        "tanelia-xandra-kinky-curly",
+        "tanelia-zelie-body-wave"
+      ]
+    },
+    {
+      "slug": "20-inch-bundles",
+      "label": "20 Inch Bundles",
+      "h1": "20 Inch Bundles",
+      "targetKeyword": "20 inch hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "length",
+        "inch": 20
+      },
+      "productCount": 10,
+      "productSlugs": [
+        "tanelia-estelle-body-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-helene-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-lise-raw-bundle",
+        "tanelia-madeleine-curly",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-noemie-deep-wave",
+        "tanelia-solene-water-wave",
+        "tanelia-victoire-bone-straight"
+      ]
+    },
+    {
+      "slug": "22-inch-bundles",
+      "label": "22 Inch Bundles",
+      "h1": "22 Inch Bundles",
+      "targetKeyword": "22 inch hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "length",
+        "inch": 22
+      },
+      "productCount": 10,
+      "productSlugs": [
+        "tanelia-estelle-body-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-helene-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-lumiere-body-wave",
+        "tanelia-madeleine-curly",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-noemie-deep-wave",
+        "tanelia-solene-water-wave",
+        "tanelia-victoire-bone-straight"
+      ]
+    },
+    {
+      "slug": "26-inch-bundles",
+      "label": "26 Inch Bundles",
+      "h1": "26 Inch Bundles",
+      "targetKeyword": "26 inch hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "length",
+        "inch": 26
+      },
+      "productCount": 8,
+      "productSlugs": [
+        "tanelia-estelle-body-wave",
+        "tanelia-fleur-bone-straight",
+        "tanelia-helene-bone-straight",
+        "tanelia-juliette-loose-wave",
+        "tanelia-lumiere-body-wave",
+        "tanelia-madeleine-curly",
+        "tanelia-nadine-kinky-curly",
+        "tanelia-noemie-deep-wave"
+      ]
+    },
+    {
+      "slug": "blonde-bundles",
+      "label": "Blonde Bundles",
+      "h1": "Blonde Bundles",
+      "targetKeyword": "blonde hair bundles",
+      "category": "bundles",
+      "filter": {
+        "kind": "colour",
+        "pattern": "blonde|613|honey"
+      },
+      "productCount": 10,
+      "productSlugs": [
+        "tanelia-helene-bone-straight",
+        "tanelia-josette-bone-straight",
+        "tanelia-kenza-loose-wave",
+        "tanelia-meline-bone-straight",
+        "tanelia-naia-bone-straight",
+        "tanelia-orla-loose-wave",
+        "tanelia-pia-bone-straight",
+        "tanelia-quinta-loose-wave",
+        "tanelia-rhea-loose-wave",
+        "tanelia-simone-bone-straight"
+      ]
+    },
+    {
+      "slug": "hd-lace-closures",
+      "label": "HD Lace Closures",
+      "h1": "HD Lace Closures",
+      "targetKeyword": "hd lace closures",
+      "category": "closures",
+      "filter": {
+        "kind": "lace",
+        "values": [
+          "5x5 HD Closure"
+        ]
+      },
+      "productCount": 5,
+      "productSlugs": [
+        "tanelia-anouk-bone-straight",
+        "tanelia-camille-hd-closure",
+        "tanelia-wrenne-bone-straight",
+        "tanelia-ysabel-body-wave",
+        "tanelia-zephyrine-loose-wave"
+      ]
+    },
+    {
+      "slug": "transparent-lace-closures",
+      "label": "Transparent Lace Closures",
+      "h1": "Transparent Lace Closures",
+      "targetKeyword": "transparent lace closures",
+      "category": "closures",
+      "filter": {
+        "kind": "lace",
+        "values": [
+          "Transparent Lace"
+        ]
+      },
+      "productCount": 20,
+      "productSlugs": [
+        "tanelia-anouk-bone-straight",
+        "tanelia-celeste-curly",
+        "tanelia-ciana-water-wave",
+        "tanelia-elea-bone-straight",
+        "tanelia-lilas-bone-straight",
+        "tanelia-maelle-body-wave",
+        "tanelia-nieve-curly",
+        "tanelia-odile-bone-straight",
+        "tanelia-paloma-kinky-curly",
+        "tanelia-perrine-kinky-curly",
+        "tanelia-prune-curly",
+        "tanelia-salome-body-wave",
+        "tanelia-tatiana-deep-wave",
+        "tanelia-thais-loose-wave",
+        "tanelia-una-deep-wave",
+        "tanelia-valeria-water-wave",
+        "tanelia-wendy-kinky-curly",
+        "tanelia-wrenne-bone-straight",
+        "tanelia-ysabel-body-wave",
+        "tanelia-zephyrine-loose-wave"
+      ]
+    },
+    {
+      "slug": "body-wave-closures",
+      "label": "Body Wave Closures",
+      "h1": "Body Wave Closures",
+      "targetKeyword": "body wave closures",
+      "category": "closures",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Body Wave"
+        ]
+      },
+      "productCount": 10,
+      "productSlugs": [
+        "tanelia-camille-hd-closure",
+        "tanelia-ciana-water-wave",
+        "tanelia-maelle-body-wave",
+        "tanelia-salome-body-wave",
+        "tanelia-tatiana-deep-wave",
+        "tanelia-thais-loose-wave",
+        "tanelia-una-deep-wave",
+        "tanelia-valeria-water-wave",
+        "tanelia-ysabel-body-wave",
+        "tanelia-zephyrine-loose-wave"
+      ]
+    },
+    {
+      "slug": "kinky-curly-closures",
+      "label": "Kinky Curly Closures",
+      "h1": "Kinky Curly Closures",
+      "targetKeyword": "kinky curly closures",
+      "category": "closures",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Kinky Curly"
+        ]
+      },
+      "productCount": 6,
+      "productSlugs": [
+        "tanelia-celeste-curly",
+        "tanelia-nieve-curly",
+        "tanelia-paloma-kinky-curly",
+        "tanelia-perrine-kinky-curly",
+        "tanelia-prune-curly",
+        "tanelia-wendy-kinky-curly"
+      ]
+    },
+    {
+      "slug": "13x4-hd-frontals",
+      "label": "13x4 HD Frontals",
+      "h1": "13x4 HD Lace Frontals",
+      "targetKeyword": "13x4 hd lace frontals",
+      "category": "frontals",
+      "filter": {
+        "kind": "lace",
+        "values": [
+          "13x4 HD Swiss Lace"
+        ]
+      },
+      "productCount": 7,
+      "productSlugs": [
+        "tanelia-elise-hd-frontal",
+        "tanelia-gala-bone-straight",
+        "tanelia-isolde-loose-wave",
+        "tanelia-jolie-water-wave",
+        "tanelia-kiara-bone-straight",
+        "tanelia-roza-curly",
+        "tanelia-ulyana-deep-wave"
+      ]
+    },
+    {
+      "slug": "body-wave-frontals",
+      "label": "Body Wave Frontals",
+      "h1": "Body Wave Frontals",
+      "targetKeyword": "body wave frontals",
+      "category": "frontals",
+      "filter": {
+        "kind": "texture",
+        "values": [
+          "Body Wave"
+        ]
+      },
+      "productCount": 6,
+      "productSlugs": [
+        "tanelia-elise-hd-frontal",
+        "tanelia-isolde-loose-wave",
+        "tanelia-jolie-water-wave",
+        "tanelia-marlene-loose-wave",
+        "tanelia-opaline-deep-wave",
+        "tanelia-ulyana-deep-wave"
+      ]
+    }
+  ]
+}

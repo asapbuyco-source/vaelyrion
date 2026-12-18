@@ -129,6 +129,20 @@ export const ProductDetailPage: React.FC = () => {
     );
   }
 
+  // Not every attribute applies to every product type. Keep irrelevant
+  // selectors (lace on bundles, density on accessories) out of the UI.
+  const showDensity = product.densities.length > 0 && ['wigs', 'closures', 'frontals', 'extensions'].includes(product.category);
+  const showLace = product.laceTypes.length > 0 && ['wigs', 'closures', 'frontals'].includes(product.category);
+  const isAccessory = product.category === 'accessories';
+  const displayDetails = product.details.length > 0
+    ? product.details
+    : [
+        product.textures.length > 0 ? `Texture: ${product.textures.join(', ')}` : null,
+        product.lengths.length > 0 ? `Lengths: ${product.lengths.join(', ')}` : null,
+        showDensity ? `Density: ${product.densities.join(', ')}` : null,
+        showLace ? `Lace: ${product.laceTypes.join(', ')}` : null,
+      ].filter(Boolean) as string[];
+
   // Length price calculation — mirrors the server rule (server/lib/pricing.ts)
   const currentUnitPrice = product.price + lengthSurchargeEuros(selectedLength);
   const translation = activeLocale ? getProductTranslation(product.slug, activeLocale) : null;
@@ -434,53 +448,57 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* Density Selector */}
-              <div>
-                <div className="text-xs mb-2.5">
-                  <span className="font-semibold uppercase tracking-wider text-stone-800">
-                    Hair Density: <span className="text-[#8E7348] font-mono">{selectedDensity}</span>
-                  </span>
+              {showDensity && (
+                <div>
+                  <div className="text-xs mb-2.5">
+                    <span className="font-semibold uppercase tracking-wider text-stone-800">
+                      Hair Density: <span className="text-[#8E7348] font-mono">{selectedDensity}</span>
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {product.densities.map((den) => (
+                      <button
+                        key={den}
+                        onClick={() => setSelectedDensity(den)}
+                        className={`py-2 px-2 text-xs text-center rounded-xl border transition-all duration-200 cursor-pointer ${
+                          selectedDensity === den 
+                            ? 'bg-[#141414] text-[#FAF8F5] border-[#141414] font-semibold shadow-md' 
+                            : 'bg-white text-stone-700 border-[#141414]/10 hover:border-black/30 hover:shadow-sm'
+                        }`}
+                      >
+                        {den}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  {product.densities.map((den) => (
-                    <button
-                      key={den}
-                      onClick={() => setSelectedDensity(den)}
-                      className={`py-2 px-2 text-xs text-center rounded-xl border transition-all duration-200 cursor-pointer ${
-                        selectedDensity === den
-                          ? 'bg-[#141414] text-[#FAF8F5] border-[#141414] font-semibold shadow-md'
-                          : 'bg-white text-stone-700 border-[#141414]/10 hover:border-black/30 hover:shadow-sm'
-                      }`}
-                    >
-                      {den}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
 
               {/* Lace Type Selector */}
-              <div>
-                <div className="text-xs mb-2.5">
-                  <span className="font-semibold uppercase tracking-wider text-stone-800">
-                    Lace Architecture: <span className="text-[#8E7348]">{selectedLace}</span>
-                  </span>
+              {showLace && (
+                <div>
+                  <div className="text-xs mb-2.5">
+                    <span className="font-semibold uppercase tracking-wider text-stone-800">
+                      Lace Architecture: <span className="text-[#8E7348]">{selectedLace}</span>
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {product.laceTypes.map((lace) => (
+                      <button
+                        key={lace}
+                        onClick={() => setSelectedLace(lace)}
+                        className={`py-3 px-4 text-xs text-left rounded-xl border flex items-center justify-between transition-all duration-200 cursor-pointer ${
+                          selectedLace === lace 
+                            ? 'bg-[#FAF5ED] border-[#B5935A] text-stone-900 font-medium shadow-sm' 
+                            : 'bg-white border-[#141414]/10 text-stone-700 hover:border-[#141414]/30 hover:shadow-sm'
+                        }`}
+                      >
+                        <span>{lace}</span>
+                        {selectedLace === lace && <Check className="w-3.5 h-3.5 text-[#B5935A]" />}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-col gap-2">
-                  {product.laceTypes.map((lace) => (
-                    <button
-                      key={lace}
-                      onClick={() => setSelectedLace(lace)}
-                      className={`py-3 px-4 text-xs text-left rounded-xl border flex items-center justify-between transition-all duration-200 cursor-pointer ${
-                        selectedLace === lace
-                          ? 'bg-[#FAF5ED] border-[#B5935A] text-stone-900 font-medium shadow-sm'
-                          : 'bg-white border-[#141414]/10 text-stone-700 hover:border-[#141414]/30 hover:shadow-sm'
-                      }`}
-                    >
-                      <span>{lace}</span>
-                      {selectedLace === lace && <Check className="w-3.5 h-3.5 text-[#B5935A]" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              )}
 
               {/* Color Selector */}
               <div>
@@ -594,7 +612,7 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="space-y-4">
                   <h4 className="font-serif text-lg text-stone-900">Atelier Construction & Specifications</h4>
                   <ul className="space-y-2 font-light">
-                    {product.details.map((d, i) => (
+                    {displayDetails.map((d, i) => (
                       <li key={i} className="flex items-start gap-2">
                         <span className="text-[#B5935A] font-bold">•</span>
                         <span>{d}</span>
@@ -605,11 +623,14 @@ export const ProductDetailPage: React.FC = () => {
                 <div className="space-y-4 bg-[#F4EFEA] p-6 rounded-sm">
                   <h4 className="font-serif text-lg text-stone-900">Material Provenance</h4>
                   <p className="font-light">
-                    <strong>Hair Origin:</strong> {product.hairOrigin}. Sourced with fair remuneration directly from temple donors. Cuticles are collected in a single direction to eliminate friction, knotting, or synthetic coating.
+                    <strong>{isAccessory ? 'Material' : 'Hair Origin'}:</strong> {product.hairOrigin}.
+                    {!isAccessory && ' Each piece is inspected and finished by hand in Oslo.'}
                   </p>
-                  <p className="font-light">
-                    <strong>Lace Base:</strong> Ultra-fine 0.03mm HD Swiss lace with micro-ventilated single hair nodes. Ready for glueless wear or subtle salon melt.
-                  </p>
+                  {showLace && product.laceTypes.length > 0 && (
+                    <p className="font-light">
+                      <strong>Lace options:</strong> {product.laceTypes.join(', ')}.
+                    </p>
+                  )}
                 </div>
               </div>
             )}

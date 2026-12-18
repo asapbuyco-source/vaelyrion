@@ -18,11 +18,15 @@
         "media:variants": "tsx server/media/generateVariants.ts",
         "content:publish": "tsx server/content/publish.ts",
         "content:depth": "tsx server/content/buildDepth.ts",
+        "products:clean": "tsx server/content/cleanProductData.ts",
+        "products:copy": "tsx server/content/applyProductCopy.ts",
+        "content:collections": "tsx server/content/buildIntentCollections.ts",
         "media:covers": "tsx server/content/assignCovers.ts",
         "media:pool": "tsx server/media/buildCoverPool.ts",
         "seo:indexnow": "tsx server/seo/indexnow.ts",
         "seo:products": "tsx server/seo/productSeo.ts",
         "seo:links": "tsx server/seo/linkAudit.ts",
+        "seo:gsc": "tsx server/seo/gscReport.ts",
         "seo:research": "tsx server/seo/keywordResearch.ts"
     },
     "dependencies": {
